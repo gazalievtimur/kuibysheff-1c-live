@@ -46,3 +46,7 @@ Extension module must contain three `&После("...")` wrappers with matching 
 2. Immediately write Forms/Форма/Ext/Form/Module.bsl with &После + query (do not re-grep CF for the table).
 3. bsl-language-server.analyze, then code-report.md, done=true.
 4. Accept requires &После and ТоварыНаСкладах in out/src. Borrow-only goal_reached fails.
+
+## If Module.bsl already contains &После and ТоварыНаСкладах
+
+Do **not** call code-index. Read Module.bsl once, write/refresh code-report.md + files-index.md + manifest.json, then **done=true** on the next turn.
