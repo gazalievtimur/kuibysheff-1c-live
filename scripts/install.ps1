@@ -395,6 +395,7 @@ function Confirm-OptionalHostGaps([string[]]$Gaps) {
     Write-Host "  docs/prerequisites.md" -ForegroundColor Yellow
     Write-Host "Без Node.js / Java 17+ штатный MCP bsl-language-server не настроится." -ForegroundColor Yellow
     Write-Host "Без bin платформы 1С ingest справки sntx_sem будет недоступен (семантический поиск)." -ForegroundColor Yellow
+    Write-Host "Без 1cv8 нельзя снять сводку журнала регистрации (расширение КБ_ДиагностикаЖурнала, docs/prerequisites.md)." -ForegroundColor Yellow
     Write-Host "Свой MCP без Node/Java можно подключить позже через CLI / .env." -ForegroundColor Yellow
     Write-Host ""
     if ($NonInteractive) {
@@ -1421,12 +1422,18 @@ Write-Host "OK  python ($($pythonCmd -join ' '))"
 if (-not $SkipIngest -and -not $PlatformPath) {
     $platformBins = @(Find-1cPlatformBins)
     if ($platformBins.Count -eq 0) {
-        $optionalGaps.Add("Платформа 1С (каталог bin 8.3.* с 1cv8/ibcmd) - для ingest sntx_sem. Либо укажите -PlatformPath, либо -SkipIngest.")
+        $optionalGaps.Add("Платформа 1С (каталог bin 8.3.* с 1cv8/ibcmd) - для ingest sntx_sem и сводки журнала КБ_ДиагностикаЖурнала. Либо укажите -PlatformPath, либо -SkipIngest. docs/prerequisites.md")
     }
     else {
         Write-Host "OK  1C platform bin (found $($platformBins.Count))"
     }
 }
+$journalExt = Join-Path $RepoRoot "harness\cfe\КБ_ДиагностикаЖурнала\Configuration.xml"
+if (-not (Test-Path -LiteralPath $journalExt)) {
+    throw "Нет расширения диагностики журнала: harness/cfe/КБ_ДиагностикаЖурнала. docs/prerequisites.md"
+}
+Write-Host "OK  journal diagnostics extension (harness/cfe/КБ_ДиагностикаЖурнала)"
+Write-Host "Стендовая база: загрузите это расширение и выдайте пользователю право на журнал регистрации (docs/prerequisites.md)."
 if (-not (Test-InstallStepDone "host_tools")) {
     Confirm-OptionalHostGaps @($optionalGaps)
     Complete-InstallStep "host_tools"

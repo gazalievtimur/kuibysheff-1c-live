@@ -37,7 +37,7 @@
 **Опционально**
 
 - Node.js + Java 17+ — для **штатного** MCP [BSL Language Server](https://github.com/1c-syntax/bsl-language-server) (`BSL_LS_MCP` + `BSL_LS_JAR` + `JAVA_HOME`). Каталог `bin` платформы 1С — для ingest. Если нет — install предупредит и спросит, продолжать ли ([prerequisites.md](docs/prerequisites.md)).
-- Платформа 1С / `ibcmd` (`--require-platform`)
+- Платформа 1С / `ibcmd` (`--require-platform`). Для разбора сбоя на базе — расширение `harness/cfe/КБ_ДиагностикаЖурнала`, загруженное в стендовую ИБ ([prerequisites.md](docs/prerequisites.md))
 
 Python для harness не используется: только процесс MCP `sntx_sem` (`SNTX_SEM_PYTHON`, venv `1c-sntx-sem`, или `sntx-sem` в `PATH`).
 

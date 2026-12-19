@@ -239,6 +239,7 @@ confirm_optional_host_gaps() {
   echo "  docs/prerequisites.md" >&2
   echo "Без Node.js / Java 17+ штатный MCP bsl-language-server не настроится." >&2
   echo "Без bin платформы 1С ingest справки sntx_sem будет недоступен (семантический поиск)." >&2
+  echo "Без 1cv8 нельзя снять сводку журнала регистрации (расширение КБ_ДиагностикаЖурнала, docs/prerequisites.md)." >&2
   echo "Свой MCP без Node/Java можно подключить позже через CLI / .env." >&2
   echo "" >&2
   if [[ "$NON_INTERACTIVE" -eq 1 ]]; then
@@ -1074,11 +1075,18 @@ require_host python3 "Python 3 is required for 1c-sntx-sem. docs/prerequisites.m
 if [[ "$SKIP_INGEST" -eq 0 && -z "$PLATFORM_PATH" ]]; then
   mapfile -t _platform_bins < <(find_1c_platform_bins)
   if [[ "${#_platform_bins[@]}" -eq 0 ]]; then
-    OPTIONAL_GAPS+=("Платформа 1С (каталог bin 8.3.* с 1cv8/ibcmd) — для ingest sntx_sem. Либо --platform-path, либо --skip-ingest.")
+    OPTIONAL_GAPS+=("Платформа 1С (каталог bin 8.3.* с 1cv8/ibcmd) — для ingest sntx_sem и сводки журнала КБ_ДиагностикаЖурнала. Либо --platform-path, либо --skip-ingest. docs/prerequisites.md")
   else
     echo "OK  1C platform bin (found ${#_platform_bins[@]})"
   fi
 fi
+journal_ext="$REPO_ROOT/harness/cfe/КБ_ДиагностикаЖурнала/Configuration.xml"
+if [[ ! -f "$journal_ext" ]]; then
+  echo "Нет расширения диагностики журнала: harness/cfe/КБ_ДиагностикаЖурнала. docs/prerequisites.md" >&2
+  exit 1
+fi
+echo "OK  journal diagnostics extension (harness/cfe/КБ_ДиагностикаЖурнала)"
+echo "Стендовая база: загрузите это расширение и выдайте пользователю право на журнал регистрации (docs/prerequisites.md)."
 if step_done host_tools; then
   echo "OK  host tools (skipped optional confirm, checkpoint)"
 else

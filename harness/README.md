@@ -54,6 +54,7 @@ harness/
 | `BSL_LS_JAR` | Путь к `bsl-language-server-*-exec.jar` из [`bsl-language-server`](https://github.com/1c-syntax/bsl-language-server) |
 | `JAVA_HOME` | Java 17+ для BSL-LS (необязательно, если `java` в PATH) |
 | Опционально платформа | `IBCMD_PATH` или установка в `Program Files\1cv8` для `--require-platform` |
+| Журнал регистрации | Расширение `cfe/КБ_ДиагностикаЖурнала` загружено в стендовую базу; пользователь с правом на журнал. Контракт: `cfe/КБ_ДиагностикаЖурнала/README.md`, требование среды: `docs/prerequisites.md` |
 
 `run.ps1` / `run.sh` по умолчанию ставят `KUIBYSHEFF_ALLOW_UNSANDBOXED_MCP=1`, чтобы stdio MCP
 (`sntx_sem`, `code-index`, `bsl-language-server`) стартовали в очищенном окружении worker'а.

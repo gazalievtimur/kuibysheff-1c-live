@@ -34,6 +34,7 @@ chmod +x scripts/install.sh
 3. Пишет `.env` (секреты и абсолютные пути).
 4. Для профилей (`1c-analyst`, `1c-architect`, `1c-yaxunit`, `1c-coder`, `1c-vanessa`): `init`, `config import` (`master_prompt.md` + **`skills.dsl`** + `rules.md`), `provider set` со своей моделью, проверка `skill list` и `check`. Профили пишутся в `.kuibysheff/` корня репозитория.
 5. Гоняет `oscript … harness/run.os --dry-run`. После этого конвейер готов: `.\harness\run.cmd` / `./harness/run.sh`.
+6. Проверяет исходники расширения диагностики журнала `harness/cfe/КБ_ДиагностикаЖурнала`. В информационную базу его нужно загрузить отдельно — требование стенда в [prerequisites.md](prerequisites.md).
 
 Ingest справки `1c-sntx-sem` опционален: install предложит найденные `8.3.*\bin` (или путь вручную / пропуск). Без индекса семантический поиск `sntx_sem` на live-прогоне не работает. HBK в репозиторий не кладётся.
 
