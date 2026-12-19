@@ -12,6 +12,7 @@ mkdir -p \
   "$DATA_DIR/caddy" \
   "$DATA_DIR/configs" \
   "$DATA_DIR/tasks" \
+  "$DATA_DIR/ibs" \
   "$DATA_DIR/runs"
 /opt/web-venv/bin/python -m web.filesetup
 exec /usr/bin/supervisord -n -c /app/docker/supervisord.conf

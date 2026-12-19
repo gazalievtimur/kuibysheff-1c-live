@@ -11,9 +11,11 @@
 | Инструмент | Зачем | Куда смотреть |
 | --- | --- | --- |
 | **Git** | clone зависимостей при необходимости | [git-scm.com](https://git-scm.com/downloads) |
-| **Python 3** | runtime MCP `1c-sntx-sem` (venv при install) | [python.org](https://www.python.org/downloads/) — на Windows удобен `py -3` |
+| **Python 3** (≥3.11) | MCP `1c-sntx-sem` + skill-скрипты `home.run` (нужен **`lxml`**) | [python.org](https://www.python.org/downloads/) — на Windows удобен `py -3` |
 
-Install клонирует [`1c-sntx-sem`](https://github.com/gybson63/1c-sntx-sem) с ветки `main` (override: `-SntxSemGitRef` / `SNTX_SEM_GIT_REF`). Если локальный clone в `tools/1c-sntx-sem` сломан (нет `sntx_sem.config`), install сделает checkout и `pip install -e .` заново.
+Полный список найденных pip-пакетов (skills / sntx / portal) и env (`SNTX_SEM_PYTHON`, `KBSHFF_HOME_RUN_PYTHON`): **[python-dependencies.md](python-dependencies.md)**.
+
+Install клонирует [`1c-sntx-sem`](https://github.com/gybson63/1c-sntx-sem) с ветки `main` (override: `-SntxSemGitRef` / `SNTX_SEM_GIT_REF`). Если локальный clone в `tools/1c-sntx-sem` сломан (нет `sntx_sem.config`), install сделает checkout и `pip install -e .` заново. На native Ubuntu держите отдельный `sntx-venv`, pin `mcp>=1.0,<2`, и тот же интерпретатор для `home.run`.
 | **curl** | загрузки GitHub Releases | входит в ОС или [curl.se](https://curl.se/download.html) |
 | **unzip** (Linux) | распаковка zip `kbshff` | напр. `sudo apt install unzip` |
 | **.NET Framework 4.8+** (Windows) или **Mono 6+** (Linux/macOS) | только если install качает OVM (`ovm.exe`) | обычно уже есть на Win10+; Linux: пакеты Mono |
@@ -46,10 +48,14 @@ API-ключ OpenAI-compatible провайдера задаётся при inst
 
 ## Быстрая проверка
 
+`programs.python.executable` и `runtime_read_roots` указывают на каталог интерпретатора (предпочтительно venv из `SNTX_SEM_PYTHON` / `KBSHFF_HOME_RUN_PYTHON`). Каталог должен принадлежать текущему пользователю: песочница выдаёт на него ACE и не может изменить каталог, владельцем которого являются Администраторы. В `runtime_read_roots` обязан быть корень этого venv — иначе `import lxml` в sandbox падает. Путь копии вроде локального `kbshff-python` в репозиторий не записывается.
+
 ```text
 oscript -version
 git --version
 python --version   # или: py -3 --version / python3 --version
+# native stand: тот же интерпретатор, что SNTX_SEM_PYTHON
+"$SNTX_SEM_PYTHON" -c "import lxml; from mcp.server.fastmcp import FastMCP; print(lxml.__version__)"
 curl --version
 node -v            # опционально
 java -version      # опционально, 17+

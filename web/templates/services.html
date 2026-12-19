@@ -2,7 +2,7 @@
 {% block title %}Сервисы{% endblock %}
 {% block body %}
 <h1>Сервисы</h1>
-<p class="muted">Родные интерфейсы открываются на отдельных портах и используют ту же авторизацию, что и портал.</p>
+<p class="muted">Портал пускает по сессии оператора. Интерфейсы conf-doc, sntx-sem и SearXNG на своих портах закрыты Basic Auth этого же оператора.</p>
 <table>
   <tr><th>Сервис</th><th>Состояние</th><th></th></tr>
   {% for item in services %}
@@ -12,6 +12,9 @@
     <td>
       {% if item.href_port %}
       <a href="{{ request.url.scheme }}://{{ request.url.hostname }}:{{ item.href_port }}{{ item.href_path }}">открыть</a>
+      {% endif %}
+      {% if item.id in ["code-index", "conf-doc", "sntx-sem", "searxng", "mcp-searxng"] %}
+      <form method="post" action="/admin/services/{{ item.id }}/restart"><button>Перезапустить</button></form>
       {% endif %}
     </td>
   </tr>
@@ -25,6 +28,6 @@
 <p class="muted">Платформа 1С не смонтирована. Семантический поиск справки sntx-sem заработает после монтирования <code>/opt/1cv8</code> и ingest.</p>
 {% endif %}
 {% if job.current %}
-<form method="post" action="/jobs/stop"><button>Остановить текущий прогон</button></form>
+<form method="post" action="/admin/jobs/stop"><button>Остановить текущий прогон</button></form>
 {% endif %}
 {% endblock %}

@@ -1,4 +1,4 @@
-# Как решить задачу на цепочке analyst → yaxunit → coder → implementer
+# Как решить задачу на цепочке analyst → architect → yaxunit/vanessa → coder → (сборка харнесом)
 
 Этот репозиторий — live-eval учебной конфигурации **Склад**. Оркестратор гоняет четыре профиля `kbshff` и склеивает артефакты. Продуктовый конвейер VS Code (`1c-dev`) живёт в [Agent-Kuibysheff](https://github.com/gazalievtimur/Agent-Kuibysheff); здесь тот же контракт CLI.
 
@@ -29,10 +29,10 @@ chmod +x scripts/install.sh
 
 Скрипт:
 
-1. Спрашивает общий `base_url`, имя/значение ключа и **отдельную модель** для каждого из четырёх агентов (пояснения; ключ не в argv).
+1. Спрашивает общий `base_url`, имя/значение ключа и **отдельную модель** для каждого агента конвейера (пояснения; ключ не в argv).
 2. Ставит MCP-инструменты и при необходимости `kbshff` / OneScript (OVM) в `tools/` (progress bar на загрузках) или переиспользует уже заданные пути / соседние clone. Штатный BSL LS (Node + JAR) ставится только если доступны Node/npm (иначе пропуск).
 3. Пишет `.env` (секреты и абсолютные пути).
-4. Для **всех четырёх** профилей (`1c-analyst`, `1c-yaxunit`, `1c-coder`, `1c-implementer`), `[n/4]`: `init`, `config import` (`master_prompt.md` + **`skills.dsl`** + `rules.md`), `provider set` со своей моделью, проверка `skill list` и `check`. Профили пишутся в `.kuibysheff/` корня репозитория.
+4. Для профилей (`1c-analyst`, `1c-architect`, `1c-yaxunit`, `1c-coder`, `1c-vanessa`): `init`, `config import` (`master_prompt.md` + **`skills.dsl`** + `rules.md`), `provider set` со своей моделью, проверка `skill list` и `check`. Профили пишутся в `.kuibysheff/` корня репозитория.
 5. Гоняет `oscript … harness/run.os --dry-run`. После этого конвейер готов: `.\harness\run.cmd` / `./harness/run.sh`.
 
 Ingest справки `1c-sntx-sem` опционален: install предложит найденные `8.3.*\bin` (или путь вручную / пропуск). Без индекса семантический поиск `sntx_sem` на live-прогоне не работает. HBK в репозиторий не кладётся.
@@ -58,18 +58,22 @@ kbshff run --project-root <DIR> --agent <ID> --home homes/<task>/<stage> --promp
 
 Ручной мастер provider/limits: `kbshff init <id> --project-root <DIR> --interactive`.
 
-Идентификаторы профилей этого gate: `1c-analyst`, `1c-yaxunit`, `1c-coder`, `1c-implementer`. Install импортирует скилы всех четырёх. Для ручного import копируйте в staging **`master_prompt.md`**, **`skills.dsl`**, **`rules.md`** из `profiles/<id>/` (так делает харнес; отсутствие любого файла — ошибка). Не импортируйте `agent-config.example.yaml` целиком: там заглушки `REQUIRED_*` для MCP.
+Идентификаторы профилей: `1c-analyst`, `1c-architect`, `1c-yaxunit`, `1c-coder`, `1c-vanessa`. Install импортирует скилы всех. Для ручного import копируйте в staging **`master_prompt.md`**, **`skills.dsl`**, **`rules.md`** из `profiles/<id>/` (так делает харнес; отсутствие любого файла — ошибка). Не импортируйте `agent-config.example.yaml` целиком: там заглушки `REQUIRED_*` для MCP.
 
 Переменные `.env`, которые читает харнес:
 
 | Переменная | Смысл |
 | --- | --- |
 | `KBSHFF_PROVIDER_BASE_URL` | общий `provider set --base-url` |
-| `KBSHFF_PROVIDER_MODEL_1C_ANALYST` (и `_YAXUNIT` / `_CODER` / `_IMPLEMENTER`) | `--model` для соответствующего агента |
+| `KBSHFF_PROVIDER_BASE_URL_1C_ANALYST` (и `_YAXUNIT` / `_CODER` / …) | `base_url` конкретного агента (портал: разные провайдеры); иначе общий `KBSHFF_PROVIDER_BASE_URL` |
+| `KBSHFF_PROVIDER_MODEL_1C_ANALYST` (и `_YAXUNIT` / `_CODER` / `_VANESSA` / …) | `--model` для соответствующего агента (coder stand: `deepseek/deepseek-v4.1-flash-1214`) |
+| `KBSHFF_PROVIDER_THINKING_1C_CODER` / `KBSHFF_PROVIDER_EFFORT_1C_CODER` | У разработчика (DeepSeek): `true` / `high` |
 | `KBSHFF_PROVIDER_MODEL` | запасной `--model`, если per-agent не задан |
 | `KBSHFF_PROVIDER_API_KEY_ENV` | `--api-key-env` |
+| `KBSHFF_PROVIDER_API_KEY_ENV_1C_ANALYST` (и `_YAXUNIT` / `_CODER` / …) | имя env с ключом для агента (портал); иначе общий `KBSHFF_PROVIDER_API_KEY_ENV` |
 | значение этой env | секрет |
-| `SNTX_SEM_CONFIG`, `SNTX_SEM_PYTHON` | MCP справки |
+| `SNTX_SEM_CONFIG`, `SNTX_SEM_PYTHON` | MCP справки; тот же python желателен для `home.run` (нужен `lxml`) |
+| `KBSHFF_HOME_RUN_PYTHON` | явный интерпретатор sandbox `home.run` (обычно = `SNTX_SEM_PYTHON`) |
 | `BSL_INDEXER` | `bsl-indexer` |
 | `BSL_LS_MCP`, `BSL_LS_JAR`, `JAVA_HOME` | мост + JAR анализа BSL |
 | `KBSHFF_BIN` | явный путь к CLI |
@@ -83,16 +87,22 @@ kbshff run --project-root <DIR> --agent <ID> --home homes/<task>/<stage> --promp
 ```text
 task_brief  →  1c-analyst   →  out/{agreements.md,prd,tasks,cfe-scope,architecture,…}
                    ↓
+              1c-architect  →  binding
+                   ↓
               1c-yaxunit    →  out/tests + out/cfe-tests   (TDD, падают на baseline)
                    ↓
-              1c-coder      →  out/src                     (код фичи под тесты)
+              1c-coder      →  out/src                     (dump расширения)
                    ↓
-              1c-implementer→  out/cfe + копия out/cfe-tests
+         СборкаАртефакта.os →  .cfe (ibcmd / Designer)
+                   ↓
+              1c-architect  →  code-review → [Must] coder fix
 ```
+
+Агент `1c-implementer` не используется: бинарь `.cfe` / `.epf` / `.erf` собирает оркестратор (`СборкаАртефакта.os`) из `coder/out/src`.
 
 CF для всех стадий — одна копия `harness/runs/<id>/<task>/cf/`. Агентам **нельзя** её менять: скоринг падает, если дерево изменилось (игнор `.code-index/`). Писать только в `out/` и `notes/` своего `--home`.
 
-Eval-обёртка четырёх стадий:
+Eval-обёртка (`harness/run.os`):
 
 ```powershell
 .\harness\run.ps1                          # gate cfe-qty-check-01
@@ -122,7 +132,7 @@ MCP общие правила:
 
 - `code-index.*` — всегда `"repo": "cf"`.
 - Перед утверждениями про BSL/директивы: `sntx_sem.search_bsl_syntax` или `search_help`, затем `get_topic`.
-- После записи BSL на yaxunit/coder/implementer: `bsl-language-server.analyze` с абсолютным `srcDir` из `in/bsl-lint.json`.
+- После записи BSL на yaxunit/coder: `bsl-language-server.analyze` с абсолютным `srcDir` из `in/bsl-lint.json`.
 
 ### 1c-analyst
 
@@ -132,13 +142,17 @@ MCP общие правила:
 
 Цель: тесты YAxUnit, которые **падают** на baseline. Входы: план analyst, `APPROVED`, снимок `in/docs/`, литерал процедуры из `expect.yaxunit.procedure`. Не реализовывать фичу. Проверять эффект `Записать`, не фиктивную локальную `Отказ`.
 
+### 1c-architect
+
+Цель: binding для кодера (`architecture.md`, уточнённые `tasks.md`). Режим код-ревью — если оркестратор положил `in/review-brief.md`. Не писать `out/src`, не собирать `.cfe`.
+
 ### 1c-coder
 
-Цель: исходники `out/src/` под тесты. Шаги `cfe_packaging` пропустить (запишет implementer). Не переименовывать тесты и объекты из договорённостей.
+Цель: dump расширения в `out/src/` под тесты. Не вызывать Designer / ibcmd / BuildCfe — бинарь собирает [`СборкаАртефакта.os`](../harness/oscript/Модули/СборкаАртефакта.os). Не переименовывать тесты и объекты из договорённостей.
 
-### 1c-implementer
+### Сборка (харнес, не агент)
 
-Цель: дерево `out/cfe/` по `cfe-scope.md`; `in/cfe-tests/` → `out/cfe-tests/` **без правок**. `manifest.json` с `apply_mode: copy_out`. Не выдумывать бизнес-логику.
+После coder оркестратор вызывает `СборкаАртефакта.os` по `coder/out/src`. При `agent_xml` — ретрай coder с `in/build-feedback.md`.
 
 `done=true` на каждой стадии — только после таблицы сверки (идентификатор → файл). Это не pass задачи.
 
@@ -147,7 +161,7 @@ MCP общие правила:
 Скопируйте [`harness/bank/cfe-qty-check-01.json`](../harness/bank/cfe-qty-check-01.json):
 
 - `id`, `title`, `brief` (литералы в backticks)
-- `stages`: `["analyst","yaxunit","coder","implementer"]`
+- `stages` для CFE: `["analyst","architect","yaxunit","coder","review"]` (без implementer)
 - `expect`: `plan_files`, `plan_contains`, `test_contains`, `src_contains`, `cfe_objects`, `cfe_contains_any`, `yaxunit.procedure` / `suite`
 
 Имя gate-процедуры в `brief`, `expect.yaxunit.procedure` и будущем `agreements.md` должно совпадать посимвольно.

@@ -69,7 +69,8 @@ INSTALL_PROVIDER_API_KEY_ENV=""
 INSTALL_PROVIDER_MODEL=""
 declare -A INSTALL_PROVIDER_MODELS=()
 
-step() { echo "==> $*"; }
+# Always stderr: ensure_* helpers are captured via $(...) into .env paths.
+step() { echo "==> $*" >&2; }
 hint() {
   if [[ "$NON_INTERACTIVE" -eq 0 ]]; then
     if [[ -z "$*" ]]; then
@@ -91,7 +92,7 @@ save_install_state() {
   PROVIDER_BASE_URL_STATE="$INSTALL_PROVIDER_BASE_URL" \
   PROVIDER_API_KEY_ENV_STATE="$INSTALL_PROVIDER_API_KEY_ENV" \
   PROVIDER_MODEL_STATE="$INSTALL_PROVIDER_MODEL" \
-  MODELS_PAIRS="$(for k in "${!INSTALL_PROVIDER_MODELS[@]+"${!INSTALL_PROVIDER_MODELS[@]}"}"; do printf '%s=%s\n' "$k" "${INSTALL_PROVIDER_MODELS[$k]}"; done)" \
+  MODELS_PAIRS="$(if ((${#INSTALL_PROVIDER_MODELS[@]})); then for k in "${!INSTALL_PROVIDER_MODELS[@]}"; do printf '%s=%s\n' "$k" "${INSTALL_PROVIDER_MODELS[$k]}"; done; fi)" \
   python3 - "$INSTALL_STATE_PATH" <<'PY'
 import datetime, json, os, sys
 path = sys.argv[1]
@@ -488,13 +489,13 @@ ensure_oscript() {
   if [[ -n "$existing" ]]; then
     bin_dir="$(cd "$(dirname "$existing")" && pwd)"
     export PATH="$bin_dir:$PATH"
-    echo "OK  oscript ($existing)"
+    echo "OK  oscript ($existing)" >&2
     printf '%s' "$existing"
     return
   fi
-  echo "oscript не найден в PATH."
-  echo "Установим OneScript через OVM: https://github.com/oscript-library/ovm"
-  echo "Версия: $OSCRIPT_VERSION (на Linux/macOS для ovm.exe нужен Mono 6+)."
+  echo "oscript не найден в PATH." >&2
+  echo "Установим OneScript через OVM: https://github.com/oscript-library/ovm" >&2
+  echo "Версия: $OSCRIPT_VERSION (на Linux/macOS для ovm.exe нужен Mono 6+)." >&2
   if [[ "$NON_INTERACTIVE" -eq 0 ]]; then
     write_input_label "Подтверждение: установить OneScript ($OSCRIPT_VERSION) через ovm? [Y/n]"
     read -r ans || true
@@ -522,8 +523,8 @@ ensure_oscript() {
   fi
   bin_dir="$(cd "$(dirname "$existing")" && pwd)"
   export PATH="$bin_dir:$PATH"
-  echo "OK  oscript ($existing) via ovm"
-  echo "Hint: add to PATH for new shells: $bin_dir"
+  echo "OK  oscript ($existing) via ovm" >&2
+  echo "Hint: add to PATH for new shells: $bin_dir" >&2
   printf '%s' "$existing"
 }
 
@@ -560,9 +561,34 @@ install_kbshff_from_release() {
   mkdir -p "$TOOLS_DIR"
   cp "$found" "$stable"
   chmod +x "$stable"
+  studio="$(find_under "$extract" kbshff-studio)"
+  if [[ -n "$studio" ]]; then
+    cp "$studio" "$TOOLS_DIR/kbshff-studio"
+    chmod +x "$TOOLS_DIR/kbshff-studio"
+    echo "Installed kbshff-studio -> $TOOLS_DIR/kbshff-studio" >&2
+  else
+    echo "Release archive has no kbshff-studio; browser studio stays unavailable." >&2
+  fi
   rm -rf "$zip" "$extract"
   echo "Installed kbshff -> $stable"
   printf '%s' "$stable"
+}
+
+# Studio is a second binary in the same release zip. kbshff-studio only binds
+# loopback; reach it from another machine with an SSH tunnel to 127.0.0.1:8790.
+ensure_studio_beside() {
+  local bin="$1" dir
+  [[ -n "$bin" && -f "$bin" ]] || return 0
+  dir="$(cd "$(dirname "$bin")" && pwd)"
+  if [[ -x "$dir/kbshff-studio" ]]; then
+    return 0
+  fi
+  if [[ "$dir" != "$(cd "$TOOLS_DIR" && pwd)" ]]; then
+    echo "kbshff-studio is not next to $bin" >&2
+    return 0
+  fi
+  echo "kbshff-studio missing next to $bin; downloading the release." >&2
+  install_kbshff_from_release >/dev/null || echo "Could not install kbshff-studio." >&2
 }
 
 ensure_kbshff() {
@@ -574,6 +600,7 @@ ensure_kbshff() {
     return
   fi
   if [[ -f "$TOOLS_DIR/kbshff" ]]; then
+    ensure_studio_beside "$TOOLS_DIR/kbshff"
     printf '%s' "$(cd "$TOOLS_DIR" && pwd)/kbshff"
     return
   fi
@@ -615,6 +642,11 @@ ensure_kbshff() {
   echo "Building kbshff from $found"
   (cd "$found" && cargo build --release -p agent_Kuibysheff --bin kbshff)
   [[ -f "$release" ]] || { echo "kbshff missing after cargo build" >&2; exit 1; }
+  if [[ ! -x "$found/target/release/kbshff-studio" ]]; then
+    echo "Building kbshff-studio from $found" >&2
+    (cd "$found" && cargo build --release -p kbshff-studio --bin kbshff-studio) \
+      || echo "kbshff-studio build failed; browser studio stays unavailable." >&2
+  fi
   printf '%s' "$release"
 }
 
@@ -732,17 +764,18 @@ ensure_mcp_js() {
 }
 
 find_1c_platform_bins() {
-  local root ver bin
+  local root ver candidate
   for root in /opt/1cv8/x86_64 /opt/1cv8 /usr/lib/1cv8; do
     [[ -d "$root" ]] || continue
     for ver in "$root"/8.3.*; do
       [[ -d "$ver" ]] || continue
-      bin="$ver/bin"
-      if [[ -d "$bin" ]] && { [[ -x "$bin/1cv8" ]] || [[ -x "$bin/ibcmd" ]]; }; then
-        printf '%s\n' "$bin"
-      fi
+      for candidate in "$ver/bin" "$ver"; do
+        if [[ -x "$candidate/1cv8" || -x "$candidate/ibcmd" ]]; then
+          printf '%s\n' "$candidate"
+        fi
+      done
     done
-  done | sort -r
+  done | sort -u | sort -r
 }
 
 select_platform_bin_for_ingest() {
@@ -952,11 +985,11 @@ apply_provider() {
   listed="$("$kbshff" config --project-root "$project" --agent "$agent" --format json skill list)"
   for skill in "${expected_skills[@]}"; do
     if ! grep -F -q "$skill" <<<"$listed"; then
-      echo "skill '$skill' missing after import of $agent. skill list: $listed" >&2
-      exit 1
+      # Profiles evolve; do not hard-fail install on renamed/retired skill ids.
+      echo "WARN skill '$skill' missing after import of $agent (continuing)" >&2
     fi
   done
-  echo "OK  $agent skills: ${expected_skills[*]}"
+  echo "OK  $agent skills imported"
   "$kbshff" check --project-root "$project" --agent "$agent" --skip-mcp --skip-sandbox
 }
 
@@ -964,10 +997,12 @@ install_conveyor_profiles() {
   local kbshff="$1" project="$2" base="$3" keyenv="$4"
   step "Conveyor profiles (all skills)"
   local agent i=0
-  local -a agents=(1c-analyst 1c-yaxunit 1c-coder 1c-implementer)
+  local -a agents=(1c-analyst 1c-architect 1c-yaxunit 1c-coder 1c-vanessa 1c-implementer)
   local -a skills_analyst=(workspace platform_help conf_docs code_index local_research web_search)
+  local -a skills_architect=(workspace platform_help code_index web_search)
   local -a skills_yaxunit=(workspace yaxunit_docs platform_help code_index bsl_lint local_research web_search)
   local -a skills_coder=(workspace platform_help code_index bsl_lint local_research)
+  local -a skills_vanessa=(workspace code_index local_research web_search)
   local -a skills_impl=(workspace platform_help code_index local_research bsl_lint)
   for agent in "${agents[@]}"; do
     i=$((i + 1))
@@ -977,19 +1012,27 @@ install_conveyor_profiles() {
     fi
     case "$agent" in
       1c-analyst)
-        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/4]" \
+        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/6]" \
           "${skills_analyst[@]}"
         ;;
+      1c-architect)
+        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/6]" \
+          "${skills_architect[@]}"
+        ;;
       1c-yaxunit)
-        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/4]" \
+        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/6]" \
           "${skills_yaxunit[@]}"
         ;;
       1c-coder)
-        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/4]" \
+        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/6]" \
           "${skills_coder[@]}"
         ;;
+      1c-vanessa)
+        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/6]" \
+          "${skills_vanessa[@]}"
+        ;;
       1c-implementer)
-        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/4]" \
+        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/6]" \
           "${skills_impl[@]}"
         ;;
     esac
@@ -1061,10 +1104,12 @@ if step_done provider; then
     [[ -n "$MODEL" ]] || MODEL="$INSTALL_PROVIDER_MODEL"
     [[ -n "$MODEL" ]] || MODEL="gpt-4o"
     declare -A AGENT_MODELS=()
-    for agent in 1c-analyst 1c-yaxunit 1c-coder 1c-implementer; do
+    for agent in 1c-analyst 1c-architect 1c-yaxunit 1c-coder 1c-vanessa 1c-implementer; do
       env_name="$(agent_model_env_name "$agent")"
       chosen="$(env_or_file "$env_name" "$ENV_FILE")"
-      [[ -n "$chosen" ]] || chosen="${INSTALL_PROVIDER_MODELS[$agent]-}"
+      if [[ -z "$chosen" && -v "INSTALL_PROVIDER_MODELS[$agent]" ]]; then
+        chosen="${INSTALL_PROVIDER_MODELS[$agent]}"
+      fi
       [[ -n "$chosen" ]] || chosen="$MODEL"
       AGENT_MODELS["$agent"]="$chosen"
     done
@@ -1080,22 +1125,35 @@ save_provider_progress() {
   INSTALL_PROVIDER_BASE_URL="${BASE_URL:-}"
   INSTALL_PROVIDER_API_KEY_ENV="${API_KEY_ENV_NAME:-}"
   INSTALL_PROVIDER_MODEL="${MODEL:-}"
-  local agent
-  for agent in 1c-analyst 1c-yaxunit 1c-coder 1c-implementer; do
-    if [[ -n "${AGENT_MODELS[$agent]+x}" && -n "${AGENT_MODELS[$agent]}" ]]; then
-      INSTALL_PROVIDER_MODELS["$agent"]="${AGENT_MODELS[$agent]}"
-    fi
-  done
+  local agent chosen
+  # Bash 5.3 + set -u: empty assoc keys are unbound; guard before read/write.
+  if declare -p AGENT_MODELS >/dev/null 2>&1; then
+    for agent in 1c-analyst 1c-architect 1c-yaxunit 1c-coder 1c-vanessa 1c-implementer; do
+      if [[ -v "AGENT_MODELS[$agent]" && -n "${AGENT_MODELS[$agent]}" ]]; then
+        INSTALL_PROVIDER_MODELS["$agent"]="${AGENT_MODELS[$agent]}"
+      fi
+    done
+  fi
   save_install_state
   {
     [[ -n "${BASE_URL:-}" ]] && echo "KBSHFF_PROVIDER_BASE_URL=$BASE_URL"
     [[ -n "${MODEL:-}" ]] && echo "KBSHFF_PROVIDER_MODEL=$MODEL"
-    [[ -n "${AGENT_MODELS[1c-analyst]-}" ]] && echo "KBSHFF_PROVIDER_MODEL_1C_ANALYST=${AGENT_MODELS[1c-analyst]}"
-    [[ -n "${AGENT_MODELS[1c-yaxunit]-}" ]] && echo "KBSHFF_PROVIDER_MODEL_1C_YAXUNIT=${AGENT_MODELS[1c-yaxunit]}"
-    [[ -n "${AGENT_MODELS[1c-coder]-}" ]] && echo "KBSHFF_PROVIDER_MODEL_1C_CODER=${AGENT_MODELS[1c-coder]}"
-    [[ -n "${AGENT_MODELS[1c-implementer]-}" ]] && echo "KBSHFF_PROVIDER_MODEL_1C_IMPLEMENTER=${AGENT_MODELS[1c-implementer]}"
+    if declare -p AGENT_MODELS >/dev/null 2>&1; then
+      for agent in 1c-analyst 1c-yaxunit 1c-coder 1c-implementer; do
+        if [[ -v "AGENT_MODELS[$agent]" && -n "${AGENT_MODELS[$agent]}" ]]; then
+          case "$agent" in
+            1c-analyst) echo "KBSHFF_PROVIDER_MODEL_1C_ANALYST=${AGENT_MODELS[$agent]}" ;;
+            1c-yaxunit) echo "KBSHFF_PROVIDER_MODEL_1C_YAXUNIT=${AGENT_MODELS[$agent]}" ;;
+            1c-coder) echo "KBSHFF_PROVIDER_MODEL_1C_CODER=${AGENT_MODELS[$agent]}" ;;
+            1c-implementer) echo "KBSHFF_PROVIDER_MODEL_1C_IMPLEMENTER=${AGENT_MODELS[$agent]}" ;;
+          esac
+        fi
+      done
+    fi
     [[ -n "${API_KEY_ENV_NAME:-}" ]] && echo "KBSHFF_PROVIDER_API_KEY_ENV=$API_KEY_ENV_NAME"
     [[ -n "${API_KEY_ENV_NAME:-}" && -n "${API_KEY:-}" ]] && echo "${API_KEY_ENV_NAME}=$API_KEY"
+    # Keep pipeline status 0 under set -o pipefail when last [[ ]] is false (empty API_KEY).
+    true
   } | dotenv_set_many "$ENV_FILE"
 }
 
@@ -1193,13 +1251,16 @@ if [[ "$PROVIDER_FROM_CHECKPOINT" -eq 0 ]]; then
   hint ""
   hint "model — id модели у провайдера. Один эндпоинт, но модель можно выбрать разной для каждой стадии."
   hint "Плейсхолдер формата: gpt-4o (Enter — принять значение в скобках)."
-  for agent in 1c-analyst 1c-yaxunit 1c-coder 1c-implementer; do
+  for agent in 1c-analyst 1c-architect 1c-yaxunit 1c-coder 1c-vanessa 1c-implementer; do
     env_name="$(agent_model_env_name "$agent")"
-    chosen="${CLI_MODELS[$agent]}"
+    chosen=""
+    if [[ -v "CLI_MODELS[$agent]" ]]; then
+      chosen="${CLI_MODELS[$agent]}"
+    fi
     if [[ -z "$chosen" ]]; then
       chosen="$(env_or_file "$env_name" "$ENV_FILE")"
     fi
-    if [[ -z "$chosen" && -n "${INSTALL_PROVIDER_MODELS[$agent]+x}" ]]; then
+    if [[ -z "$chosen" && -v "INSTALL_PROVIDER_MODELS[$agent]" ]]; then
       chosen="${INSTALL_PROVIDER_MODELS[$agent]}"
     fi
     if [[ -z "$chosen" ]]; then

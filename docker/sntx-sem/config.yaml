@@ -16,7 +16,7 @@ embedding:
   api_key_env: "EMBEDDINGS_API_KEY"
   query_prefix: ""
   passage_prefix: ""
-  batch_size: 16
+  batch_size: 64
   timeout: 600
 
 api:

@@ -10,14 +10,36 @@
     <option value="{{ row.id }}">{{ row.product_name }} ({{ row.status }})</option>
     {% endfor %}
   </select>
+  <label>Результат</label>
+  <select name="artifact" id="artifact">
+    <option value="cfe">Расширение (.cfe)</option>
+    <option value="epf">Внешняя обработка (.epf)</option>
+    <option value="erf">Внешний отчёт (.erf)</option>
+  </select>
   <label>Заголовок</label>
-  <input type="text" name="title" required>
+  <input type="text" name="title" required {% if not platform %}disabled{% endif %}>
   <label>Текст задачи</label>
-  <textarea name="brief" required placeholder="Что нужно сделать в расширении. Имена объектов и процедур пишите так, как они должны появиться в коде."></textarea>
-  <label><input type="checkbox" name="with_searxng" value="1" checked> Веб-поиск (SearXNG)</label>
-  <label><input type="checkbox" name="require_platform" value="1" {% if not platform %}disabled{% endif %}> Прогон YAxUnit на платформе (--require-platform)</label>
-  {% if not platform %}<p class="muted">Платформа не найдена, флаг недоступен.</p>{% endif %}
-  <p class="muted">Одновременно выполняется один прогон. Остальные ждут в очереди. Для конфигурации без эмбеддингов conf-doc аналитик получит только структурный поиск.</p>
-  <button>Запустить</button>
+  <textarea name="brief" required {% if not platform %}disabled{% endif %} placeholder="Что нужно сделать. Имена объектов и процедур пишите так, как они должны появиться в коде."></textarea>
+  <label><input type="checkbox" name="with_searxng" value="1" checked {% if not platform %}disabled{% endif %}> Веб-поиск (SearXNG)</label>
+  <label id="yaxunit-flag"><input type="checkbox" name="require_platform" value="1" {% if not platform %}disabled{% endif %}> Прогон YAxUnit на платформе (--require-platform)</label>
+  {% if not platform %}
+  <p class="error">Платформа не смонтирована. Чтобы запустить задачу, нужны исполняемые <code>ibcmd</code> и <code>1cv8</code> в <code>/opt/1cv8</code>. Раскомментируйте том в docker-compose.yml и перезапустите контейнер.</p>
+  {% endif %}
+  <p class="muted">Одновременно выполняется один прогон. Остальные ждут в очереди. Первая задача конфигурации загружает выгрузку в файловую ИБ и может идти долго. Для конфигурации без эмбеддингов conf-doc аналитик получит только структурный поиск. Обработка и отчёт собираются без YAxUnit.</p>
+  <button {% if not platform %}disabled{% endif %}>Запустить</button>
 </form>
+<script>
+const artifact = document.getElementById("artifact");
+const yax = document.getElementById("yaxunit-flag");
+function syncArtifact() {
+  const show = artifact.value === "cfe";
+  yax.hidden = !show;
+  if (!show) {
+    const box = yax.querySelector("input");
+    if (box) box.checked = false;
+  }
+}
+artifact.addEventListener("change", syncArtifact);
+syncArtifact();
+</script>
 {% endblock %}

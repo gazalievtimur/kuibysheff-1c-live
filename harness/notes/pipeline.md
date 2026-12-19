@@ -7,12 +7,20 @@
 ```text
 task_brief  →  1c-analyst   →  out/{prd,tasks,cfe-scope,architecture,…}
                    ↓
+              1c-architect  →  binding (architecture.md / tasks.md)
+                   ↓
               1c-yaxunit    →  out/tests + out/cfe-tests   (TDD, падают на baseline)
                    ↓
-              1c-coder      →  out/src                     (код фичи под тесты)
+              1c-coder      →  out/src                     (dump CFE, не .cfe)
                    ↓
-              1c-implementer→  out/cfe + копия out/cfe-tests
+         СборкаАртефакта.os →  artifact/result.cfe
+                   ↓
+              1c-architect  →  code-review (in/review-brief.md)
+                   ↓
+              [Must] coder  →  post-review fix → повторная сборка
 ```
+
+Агент `1c-implementer` в цепочке не используется: бинарь собирает харнес из `coder/out/src`.
 
 Профили импортируются из `test-agents/1c-*` (без example YAML: в eval пишется
 живой `agent-config.yaml` с CF-копией, sntx_sem, bsl-indexer).
@@ -22,9 +30,11 @@ task_brief  →  1c-analyst   →  out/{prd,tasks,cfe-scope,architecture,…}
 | Стадия | Кладёт eval |
 | --- | --- |
 | analyst | `task_brief.md`, `product.json`, `agreements.json`, `expect.json`, `agreements-protocol.md` |
-| yaxunit | план analyst + `APPROVED` + `docs/` + protocol + `agreements.json` + `agreements.md` + brief |
-| coder | план + `APPROVED` + `tests/` + protocol + agreements |
-| implementer | план/`agreements.md` + `coder/` + `cfe-tests/` + protocol + agreements |
+| architect | план analyst + brief + protocol |
+| yaxunit | план architect/analyst + `APPROVED` + `docs/` + protocol + `agreements.json` + `agreements.md` + brief |
+| coder | план architect/analyst + `APPROVED` + `tests/` + protocol + agreements |
+| review | `review-brief.md` + `architecture.md` + `Module.bsl` |
+| implementer | только epf/erf: план + `coder/` |
 
 CF для всех стадий одна и та же копия `runs/<id>/<task>/cf/` (workspace MCP).
 Писать в CF агентам нельзя; скоринг падает, если дерево изменилось
@@ -44,8 +54,12 @@ CF для всех стадий одна и та же копия `runs/<id>/<tas
 2. CF fingerprint не изменился
 3. analyst: `agreements.md` + `plan_files` + `plan_contains`, `apply_mode=none`
 4. yaxunit: `test-report.md`, BSL с `ЮТТесты`/`ЮТест`, `test_contains` / procedure, `apply_mode=none`
-5. coder: непустой `out/src`, needles, `code-report.md`, `apply_mode=none`
-6. implementer: `out/cfe` + объекты/needles, `apply_mode=copy_out`
+5. architect: `architecture.md`, `apply_mode=none`
+6. coder: непустой `out/src` (для CFE — `Configuration.xml`), needles, `code-report.md`, `apply_mode=none`
+7. review: `architect-code-review.md` (после сборки)
+
+Дыры («нет файла») не обязаны валить job: стадия пишет `out/handoff.json` на предыдущую, либо скоринг сам делает handoff (`in/handoff.md`) и ретраит цель.
+8. epf/erf implementer: `out/epf` или `out/erf`, `apply_mode=copy_out`
 
 ## Платформенный шаг
 

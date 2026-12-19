@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Токены клиентов{% endblock %}
+{% block body %}
+<h1>Токены клиентов</h1>
+{% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if issued %}
+<p>Токен: <code>{{ issued }}</code></p>
+{% endif %}
+<table>
+  <tr><th>метка</th><th>id</th><th></th></tr>
+  {% for row in tokens %}
+  <tr>
+    <td>{{ row.label }}{% if row.revoked %} <span class="muted">отозван</span>{% endif %}</td>
+    <td>{{ row.client_id }}</td>
+    <td>
+      {% if not row.revoked %}
+      <form method="post" action="/admin/tokens/{{ row.id }}/revoke"><button>Отозвать</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="3" class="muted">Клиентских токенов нет.</td></tr>
+  {% endfor %}
+</table>
+<form method="post" action="/admin/tokens">
+  <label>Метка</label>
+  <input type="text" name="label" placeholder="кто будет заказывать артефакты">
+  <button>Выпустить токен</button>
+</form>
+{% endblock %}

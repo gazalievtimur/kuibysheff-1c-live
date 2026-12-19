@@ -27,15 +27,25 @@
 <body>
 <header>
   <strong>kuibysheff-1c-live</strong>
-  <a href="/">Сервисы</a>
-  <a href="/settings">Настройки</a>
-  <a href="/configs">Конфигурации</a>
-  <a href="/tasks/new">Задача</a>
-  <a href="/runs">Прогоны</a>
+  {% if admin %}
+  <a href="/admin">Сервисы</a>
+  <a href="/admin/settings">Настройки</a>
+  <a href="/admin/configs">Конфигурации</a>
+  <a href="/admin/runs">Заявки</a>
+  <a href="/admin/tokens">Токены</a>
   {% if job.current %}
-  <a href="/jobs/{{ job.current.id }}">Идёт: {{ job.current.status }}</a>
+  <a href="/admin/jobs/{{ job.current.id }}">Идёт: {{ job.current.status }}</a>
   {% elif job.queued %}
   <span class="muted">в очереди: {{ job.queued|length }}</span>
+  {% endif %}
+  <form method="post" action="/logout" style="margin:0"><button>Выход</button></form>
+  {% elif client_id %}
+  <a href="/tasks/new">Заявка</a>
+  <a href="/runs">Заявки</a>
+  {% if job.current and job.current.client_id == client_id %}
+  <a href="/jobs/{{ job.current.id }}">Идёт: {{ job.current.status }}</a>
+  {% endif %}
+  <form method="post" action="/logout" style="margin:0"><button>Выход</button></form>
   {% endif %}
 </header>
 <main>

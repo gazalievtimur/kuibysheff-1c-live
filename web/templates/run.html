@@ -1,12 +1,48 @@
 {% extends "base.html" %}
 {% block title %}{{ run_id }}{% endblock %}
 {% block body %}
-<h1>{{ run_id }}</h1>
+{% if admin %}
+<h1>{{ task.title or run_id }}</h1>
+<p class="muted">{{ status.artifact or task.artifact }} · {{ status.status or "нет статуса" }}{% if status.product_name %} · {{ status.product_name }}{% endif %}</p>
 <p>
-  <a href="/runs/{{ run_id }}/cfe.zip?kind=cfe">скачать out/cfe</a>
+  {% if artifact %}
+  <a href="/admin/runs/{{ run_id }}/artifact">скачать {{ artifact.filename }}</a>
   ·
-  <a href="/runs/{{ run_id }}/cfe.zip?kind=cfe-tests">скачать out/cfe-tests</a>
+  {% else %}
+  <span class="muted">бинарник ещё не собран</span>
+  ·
+  {% endif %}
+  <a href="/admin/runs/{{ run_id }}/sources.zip">скачать исходники</a>
+  ·
+  <a href="/admin/runs/{{ run_id }}/cfe.zip?kind=cfe-tests">скачать тесты расширения</a>
 </p>
+{% if cost and cost.stages %}
+<h2>Затраты</h2>
+<table>
+  <tr><th>стадия</th><th>итерации</th><th>prompt</th><th>completion</th><th>всего токенов</th><th>мс</th></tr>
+  {% for row in cost.stages %}
+  <tr>
+    <td>{{ row.name }}</td>
+    <td>{{ row.iterations }}</td>
+    <td>{{ row.prompt_tokens }}</td>
+    <td>{{ row.completion_tokens }}</td>
+    <td>{{ row.total_tokens }}</td>
+    <td>{{ row.elapsed_ms }}</td>
+  </tr>
+  {% endfor %}
+  {% if cost.total %}
+  <tr>
+    <td>итог</td>
+    <td>{{ cost.total.iterations }}</td>
+    <td>{{ cost.total.prompt_tokens }}</td>
+    <td>{{ cost.total.completion_tokens }}</td>
+    <td>{{ cost.total.total_tokens }}</td>
+    <td>{{ cost.total.elapsed_ms }}</td>
+  </tr>
+  {% endif %}
+</table>
+<p class="muted">Тариф не задан. Сумма токенов — фактический расход прогона. Сырые логи стадий — в списке файлов (<code>logs/&lt;стадия&gt;/ai_usage.jsonl</code>).</p>
+{% endif %}
 {% if report %}
 <h2>report.json</h2>
 <pre>{{ report | tojson(indent=2) }}</pre>
@@ -18,7 +54,26 @@
 <h2>Файлы</h2>
 <ul>
   {% for path in files %}
-  <li><a href="/runs/{{ run_id }}/file?path={{ path }}">{{ path }}</a></li>
+  <li><a href="/admin/runs/{{ run_id }}/file?path={{ path }}">{{ path }}</a></li>
   {% endfor %}
 </ul>
+{% else %}
+<h1>{{ task.title or run_id }}</h1>
+<p class="muted">{{ task.artifact }} · {{ task.status }}{% if task.product_name %} · {{ task.product_name }}{% endif %}</p>
+{% if task.artifact_ready %}
+<p><a href="/runs/{{ run_id }}/artifact">скачать {{ task.filename }}</a></p>
+{% else %}
+<p class="muted">бинарник ещё не собран</p>
+{% endif %}
+{% if task.error %}<p class="error">{{ task.error }}</p>{% endif %}
+{% if task.stages %}
+<h2>Стадии</h2>
+<table>
+  <tr><th>стадия</th><th>состояние</th></tr>
+  {% for row in task.stages %}
+  <tr><td>{{ row.stage }}</td><td>{{ row.state }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endif %}
 {% endblock %}

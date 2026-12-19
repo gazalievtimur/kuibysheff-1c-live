@@ -35,7 +35,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential pkg-config \
         libxml2-dev libxslt1-dev libffi-dev libssl-dev zlib1g-dev \
         openjdk-21-jre-headless libicu76 \
-        supervisor tini ripgrep \
+        supervisor tini ripgrep xvfb xauth \
+        libcups2 libgtk-3-0 libwebkit2gtk-4.1-0 libenchant-2-2 \
+        libgl1 libglu1-mesa libsm6 fonts-liberation \
+        libgstreamer1.0-0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 \
     && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/* \
@@ -69,6 +72,12 @@ RUN --mount=type=secret,id=github_token,required=false \
     && cp "$KB" /opt/tools/kbshff \
     && chmod +x /opt/tools/kbshff \
     && ln -sf /opt/tools/kbshff /usr/local/bin/kbshff \
+    && STUDIO="$(find /tmp/kbshff-extract -type f -name kbshff-studio | head -n 1)" \
+    && if [ -n "$STUDIO" ]; then \
+         cp "$STUDIO" /opt/tools/kbshff-studio \
+         && chmod +x /opt/tools/kbshff-studio \
+         && ln -sf /opt/tools/kbshff-studio /usr/local/bin/kbshff-studio; \
+       else echo "release has no kbshff-studio"; fi \
     && rm -rf /tmp/kbshff.zip /tmp/kbshff.zip.sha256 /tmp/kbshff-extract
 
 # code-index (bsl-indexer)
@@ -103,6 +112,7 @@ RUN git clone --depth 1 --branch "$SNTX_SEM_GIT_REF" https://github.com/gybson63
     && python3 -m venv /opt/tools/1c-sntx-sem/.venv \
     && /opt/tools/1c-sntx-sem/.venv/bin/pip install -U pip \
     && /opt/tools/1c-sntx-sem/.venv/bin/pip install -e /opt/tools/1c-sntx-sem \
+    && /opt/tools/1c-sntx-sem/.venv/bin/pip install 'mcp>=1.8,<2' \
     && /opt/tools/1c-sntx-sem/.venv/bin/python -c "import importlib.util as u; assert u.find_spec('torch') is None; assert u.find_spec('sentence_transformers') is None" \
     && ln -sf /opt/tools/1c-sntx-sem/.venv/bin/sntx-sem /usr/local/bin/sntx-sem
 
@@ -111,6 +121,7 @@ RUN git clone --depth 1 --branch "$CONF_DOC_GIT_REF" https://github.com/gybson63
     && python3 -m venv /opt/tools/conf-doc/.venv \
     && /opt/tools/conf-doc/.venv/bin/pip install -U pip \
     && /opt/tools/conf-doc/.venv/bin/pip install -e "/opt/tools/conf-doc[openai,mcp]" \
+    && /opt/tools/conf-doc/.venv/bin/pip install 'mcp>=1.8,<2' \
     && /opt/tools/conf-doc/.venv/bin/python -c "import importlib.util as u; assert u.find_spec('torch') is None; assert u.find_spec('sentence_transformers') is None" \
     && ln -sf /opt/tools/conf-doc/.venv/bin/conf-doc /usr/local/bin/conf-doc
 

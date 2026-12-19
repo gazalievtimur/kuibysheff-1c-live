@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block body %}
+<h1>Вход клиента</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<p class="muted">Токен выдаёт оператор. Пароль админки сюда не подходит.</p>
+<form method="post" action="/login">
+  <label>Клиентский токен</label>
+  <input type="password" name="token" required autocomplete="off">
+  <button>Войти</button>
+</form>
+{% endblock %}

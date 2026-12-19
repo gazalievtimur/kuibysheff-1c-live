@@ -1,0 +1,9 @@
+# Linux platform on the host. Do not use this file until /opt/1cv8 exists.
+# Expected layout: /opt/1cv8/x86_64/<version>/{ibcmd,1cv8}
+services:
+  kuibysheff-1c-live:
+    volumes:
+      - type: bind
+        source: /opt/1cv8
+        target: /opt/1cv8
+        read_only: true

@@ -1,17 +1,52 @@
 {% extends "base.html" %}
-{% block title %}Прогон {{ job_id }}{% endblock %}
+{% block title %}Заявка {{ job_id }}{% endblock %}
 {% block body %}
-<h1>Прогон {{ job_id }}</h1>
+<h1>Заявка {{ job_id }}</h1>
 <pre id="log"></pre>
-<form method="post" action="/jobs/stop"><button>Остановить</button></form>
-<p><a href="/runs">К списку прогонов</a></p>
+<div id="after"></div>
+{% if admin %}
+<form method="post" action="/admin/jobs/stop"><button>Остановить</button></form>
+<p><a href="/admin/runs/{{ job_id }}">Карточка заявки</a> · <a href="/admin/runs">К списку</a></p>
+{% else %}
+<p><a href="/runs/{{ job_id }}">Карточка заявки</a> · <a href="/runs">К списку</a></p>
+{% endif %}
 <script>
 const log = document.getElementById("log");
-const source = new EventSource("/jobs/{{ job_id }}/events");
+const after = document.getElementById("after");
+const admin = {{ "true" if admin else "false" }};
+const source = new EventSource(admin ? "/admin/jobs/{{ job_id }}/events" : "/api/v1/requests/{{ job_id }}/events");
 source.onmessage = (event) => {
-  log.textContent += JSON.parse(event.data) + "\n";
+  const payload = JSON.parse(event.data);
+  if (payload && payload.stage) {
+    log.textContent += payload.stage + ": " + payload.state + "\n";
+  } else {
+    log.textContent += payload + "\n";
+  }
   log.scrollTop = log.scrollHeight;
 };
-source.addEventListener("end", () => source.close());
+function addText(text) {
+  const p = document.createElement("p");
+  p.textContent = text;
+  after.appendChild(p);
+}
+source.addEventListener("end", async () => {
+  source.close();
+  const response = await fetch(admin ? "/admin/jobs/{{ job_id }}/meta" : "/api/v1/requests/{{ job_id }}");
+  const meta = await response.json();
+  after.replaceChildren();
+  addText("Статус: " + meta.status + ".");
+  if (admin && meta.total_tokens !== null && meta.total_tokens !== undefined) {
+    addText("Токенов: " + meta.total_tokens + (meta.elapsed_ms ? ", " + meta.elapsed_ms + " мс" : "") + ".");
+  }
+  const artifactUrl = meta.artifact_url || (meta.artifact_ready ? "/runs/{{ job_id }}/artifact" : "");
+  if (artifactUrl) {
+    const p = document.createElement("p");
+    const link = document.createElement("a");
+    link.href = artifactUrl;
+    link.textContent = "Скачать " + (meta.filename || "файл");
+    p.appendChild(link);
+    after.appendChild(p);
+  }
+});
 </script>
 {% endblock %}
