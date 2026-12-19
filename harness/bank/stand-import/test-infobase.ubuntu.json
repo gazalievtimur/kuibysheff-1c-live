@@ -1,0 +1,20 @@
+{
+  "id": "ut11-infostart",
+  "name": "УТ Инфостарт (Postgres on ubuntu-laptop)",
+  "type": "server",
+  "server": "localhost",
+  "ref": "ut11pg",
+  "path": "/home/aidev/1c-bases/ut11",
+  "user": "Администратор",
+  "password": "",
+  "v8path": "/opt/1cv8/x86_64/8.3.27.2342",
+  "pg": {
+    "host": "localhost",
+    "port": 5433,
+    "db": "ut11pg",
+    "user": "usr1cv8"
+  },
+  "goldenDt": "/home/aidev/data/ut11-infostart-golden.dt",
+  "web": "http://192.168.68.119/ut11/",
+  "webLocal": "http://127.0.0.1/ut11/"
+}
