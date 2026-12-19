@@ -4,28 +4,128 @@
 <h1>Настройки</h1>
 {% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
-<h2>Агент (LLM)</h2>
-<form method="post" action="/settings/llm">
+
+<h2>Провайдеры LLM</h2>
+<p class="muted">Подключение: алиас, base_url и ключ. Имя переменной ключа портал задаёт сам.</p>
+<table>
+  <thead>
+    <tr><th>Алиас</th><th>base_url</th><th>Ключ</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for provider in settings.llm_providers %}
+    <tr>
+      <td colspan="4">
+        <form method="post" action="/admin/settings/providers/{{ provider.id }}" class="row" style="align-items:flex-end">
+          <div style="flex:1;min-width:8rem">
+            <label>Алиас</label>
+            <input type="text" name="alias" value="{{ provider.alias }}">
+          </div>
+          <div style="flex:2;min-width:12rem">
+            <label>base_url</label>
+            <input type="text" name="base_url" value="{{ provider.base_url }}">
+          </div>
+          <div style="flex:1;min-width:10rem">
+            <label>Ключ</label>
+            <input type="password" name="api_key" placeholder="{{ 'сохранён, оставьте пустым чтобы не менять' if provider.api_key else 'вставьте ключ' }}">
+            <input type="hidden" name="keep_key" value="1">
+          </div>
+          <button>Сохранить</button>
+        </form>
+        <div class="row">
+          <form method="post" action="/admin/settings/providers/{{ provider.id }}/check"><button type="submit">Проверить /models</button></form>
+          <form method="post" action="/admin/settings/providers/{{ provider.id }}/delete" onsubmit="return confirm('Удалить провайдера?');"><button type="submit">Удалить</button></form>
+        </div>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="muted">Провайдеров пока нет</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<form method="post" action="/admin/settings/providers">
+  <h3>Добавить провайдера</h3>
+  <label>Алиас</label>
+  <input type="text" name="alias" required>
   <label>base_url</label>
-  <input type="text" name="base_url" value="{{ settings.llm.base_url }}">
-  <label>Имя переменной ключа</label>
-  <input type="text" name="api_key_env" value="{{ settings.llm.api_key_env }}">
+  <input type="text" name="base_url" value="https://api.openai.com/v1" required>
   <label>Ключ</label>
-  <input type="password" name="api_key" placeholder="{{ 'сохранён, оставьте пустым чтобы не менять' if settings.llm.api_key else 'вставьте ключ' }}">
-  <input type="hidden" name="keep_key" value="1">
-  {% for agent in agents %}
-  <label>Модель {{ agent }}</label>
-  <input type="text" name="{{ agent.split('-')[-1] }}" value="{{ settings.llm.models[agent] }}">
-  {% endfor %}
-  <div class="row">
-    <button>Сохранить LLM</button>
-  </div>
+  <input type="password" name="api_key">
+  <button>Добавить провайдера</button>
 </form>
-<form method="post" action="/settings/llm/check"><button type="submit">Проверить /models</button></form>
+
+<h2>Модели LLM</h2>
+<p class="muted">Именованная модель ссылается на провайдера и slug модели у него.</p>
+<table>
+  <thead>
+    <tr><th>Алиас</th><th>Провайдер</th><th>Slug</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for model in settings.llm_models %}
+    <tr>
+      <td colspan="4">
+        <form method="post" action="/admin/settings/models/{{ model.id }}" class="row" style="align-items:flex-end">
+          <div style="flex:1;min-width:8rem">
+            <label>Алиас</label>
+            <input type="text" name="alias" value="{{ model.alias }}">
+          </div>
+          <div style="flex:1;min-width:8rem">
+            <label>Провайдер</label>
+            <select name="provider_id">
+              {% for provider in settings.llm_providers %}
+              <option value="{{ provider.id }}" {% if provider.id == model.provider_id %}selected{% endif %}>{{ provider.alias }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div style="flex:1;min-width:10rem">
+            <label>Slug модели</label>
+            <input type="text" name="model" value="{{ model.model }}">
+          </div>
+          <button>Сохранить</button>
+        </form>
+        <form method="post" action="/admin/settings/models/{{ model.id }}/delete" onsubmit="return confirm('Удалить модель?');"><button type="submit">Удалить</button></form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="muted">Моделей пока нет</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<form method="post" action="/admin/settings/models">
+  <h3>Добавить модель</h3>
+  <label>Алиас</label>
+  <input type="text" name="alias" required>
+  <label>Провайдер</label>
+  <select name="provider_id" required>
+    {% for provider in settings.llm_providers %}
+    <option value="{{ provider.id }}">{{ provider.alias }}</option>
+    {% endfor %}
+  </select>
+  <label>Slug модели</label>
+  <input type="text" name="model" required placeholder="gpt-4o">
+  <button {% if not settings.llm_providers %}disabled{% endif %}>Добавить модель</button>
+</form>
+
+<h2>Модели агентов</h2>
+<p class="muted">Для каждого агента выбирается модель из каталога. При запуске задачи портал подставит base_url, ключ и slug выбранного провайдера.</p>
+<form method="post" action="/admin/settings/agents">
+  {% for agent in agents %}
+  <label>{{ agent }}</label>
+  <select name="{{ agent }}">
+    <option value="">— не выбрано —</option>
+    {% for model in settings.llm_models %}
+    {% set provider = provider_by_id.get(model.provider_id) %}
+    <option value="{{ model.id }}" {% if settings.llm_agents.get(agent) == model.id %}selected{% endif %}>
+      {{ model.alias }}{% if provider %} ({{ provider.alias }}){% endif %}
+    </option>
+    {% endfor %}
+  </select>
+  {% endfor %}
+  <button>Сохранить назначения</button>
+</form>
 
 <h2>Эмбеддинги (внешний API)</h2>
 <p class="muted">Один ключ для sntx-sem и conf-doc. Локальные модели не используются. Пустые поля моделей сервисов берут общую модель.</p>
-<form method="post" action="/settings/embeddings">
+<form method="post" action="/admin/settings/embeddings">
   <label>base_url</label>
   <input type="text" name="base_url" value="{{ settings.embeddings.base_url }}">
   <label>Ключ</label>
@@ -39,7 +139,7 @@
   <input type="text" name="model_confdoc" value="{{ settings.embeddings.model_confdoc }}">
   <button>Сохранить эмбеддинги</button>
 </form>
-<form method="post" action="/settings/embeddings/check"><button>Проверить /embeddings</button></form>
-<form method="post" action="/settings/reindex"><button>Переиндексировать conf-doc</button></form>
+<form method="post" action="/admin/settings/embeddings/check"><button>Проверить /embeddings</button></form>
+<form method="post" action="/admin/settings/reindex"><button>Переиндексировать conf-doc</button></form>
 <p class="muted">Справку sntx-sem после смены модели пересоберите в <a href="{{ ui.sntx }}">её интерфейсе</a> (Rebuild Index).</p>
 {% endblock %}

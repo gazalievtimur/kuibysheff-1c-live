@@ -19,16 +19,16 @@
     </td>
     <td>
       <a href="{{ ui.confdoc }}configuration/{{ row.conf_name }}">conf-doc</a>
-      <form method="post" action="/configs/{{ row.id }}/reindex"><button>Индексировать</button></form>
+      <form method="post" action="/admin/configs/{{ row.id }}/reindex"><button>Индексировать</button></form>
       {% if not row.builtin %}
-      <form method="post" action="/configs/{{ row.id }}/delete"><button>Удалить</button></form>
+      <form method="post" action="/admin/configs/{{ row.id }}/delete"><button>Удалить</button></form>
       {% endif %}
     </td>
   </tr>
   {% endfor %}
 </table>
 <h2>Загрузить XML-выгрузку (zip)</h2>
-<form method="post" action="/configs/upload" enctype="multipart/form-data">
+<form method="post" action="/admin/configs/upload" enctype="multipart/form-data">
   <input type="file" name="archive" accept=".zip" required>
   <button>Загрузить</button>
 </form>

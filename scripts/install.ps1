@@ -395,6 +395,7 @@ function Confirm-OptionalHostGaps([string[]]$Gaps) {
     Write-Host "  docs/prerequisites.md" -ForegroundColor Yellow
     Write-Host "Без Node.js / Java 17+ штатный MCP bsl-language-server не настроится." -ForegroundColor Yellow
     Write-Host "Без bin платформы 1С ingest справки sntx_sem будет недоступен (семантический поиск)." -ForegroundColor Yellow
+    Write-Host "Без 1cv8 нельзя снять сводку журнала регистрации (расширение КБ_ДиагностикаЖурнала, docs/prerequisites.md)." -ForegroundColor Yellow
     Write-Host "Свой MCP без Node/Java можно подключить позже через CLI / .env." -ForegroundColor Yellow
     Write-Host ""
     if ($NonInteractive) {
@@ -645,8 +646,40 @@ function Install-KbshffFromRelease {
     }
     New-Item -ItemType Directory -Force -Path $ToolsDir | Out-Null
     Copy-Item -LiteralPath $found -Destination $stable -Force
+    $studio = Find-FileUnder $extract "kbshff-studio.exe"
+    if ($studio) {
+        $studioDest = Join-Path $ToolsDir "kbshff-studio.exe"
+        Copy-Item -LiteralPath $studio -Destination $studioDest -Force
+        Write-Host "Installed kbshff-studio -> $studioDest"
+    }
+    else {
+        Write-Warning "Release archive has no kbshff-studio.exe; browser studio stays unavailable."
+    }
     Write-Host "Installed kbshff -> $stable"
     return (Resolve-Path $stable).Path
+}
+
+function Ensure-StudioBeside([string]$KbshffBin) {
+    if (-not $KbshffBin -or -not (Test-Path -LiteralPath $KbshffBin -PathType Leaf)) {
+        return
+    }
+    $dir = Split-Path -Parent $KbshffBin
+    $studio = Join-Path $dir "kbshff-studio.exe"
+    if (Test-Path -LiteralPath $studio -PathType Leaf) {
+        return
+    }
+    $tools = (Resolve-Path $ToolsDir).Path
+    if ((Resolve-Path $dir).Path -ne $tools) {
+        Write-Warning "kbshff-studio is not next to $KbshffBin"
+        return
+    }
+    Write-Host "kbshff-studio missing next to $KbshffBin; downloading the release."
+    try {
+        Install-KbshffFromRelease | Out-Null
+    }
+    catch {
+        Write-Warning "Could not install kbshff-studio: $_"
+    }
 }
 
 function Ensure-Kbshff([hashtable]$EnvMap) {
@@ -657,6 +690,7 @@ function Ensure-Kbshff([hashtable]$EnvMap) {
     }
     $vendored = Join-Path $ToolsDir "kbshff.exe"
     if (Test-Path -LiteralPath $vendored -PathType Leaf) {
+        Ensure-StudioBeside $vendored
         return (Resolve-Path $vendored).Path
     }
     $fromPath = Get-CommandPath "kbshff"
@@ -708,6 +742,16 @@ function Ensure-Kbshff([hashtable]$EnvMap) {
     }
     Write-Host "Building kbshff from $foundSrc"
     Invoke-NativeProcess -FilePath "cargo" -ArgumentList @("build", "--release", "-p", "agent_Kuibysheff", "--bin", "kbshff") -WorkDir $foundSrc -FailMessage "cargo build kbshff failed"
+    $studioExe = Join-Path $foundSrc "target\release\kbshff-studio.exe"
+    if (-not (Test-Path -LiteralPath $studioExe -PathType Leaf)) {
+        Write-Host "Building kbshff-studio from $foundSrc"
+        try {
+            Invoke-NativeProcess -FilePath "cargo" -ArgumentList @("build", "--release", "-p", "kbshff-studio", "--bin", "kbshff-studio") -WorkDir $foundSrc -FailMessage "cargo build kbshff-studio failed"
+        }
+        catch {
+            Write-Warning "kbshff-studio build failed; browser studio stays unavailable."
+        }
+    }
     if (Test-Path -LiteralPath $releaseExe) { return (Resolve-Path $releaseExe).Path }
     if (Test-Path -LiteralPath $releaseBin) { return (Resolve-Path $releaseBin).Path }
     throw "kbshff binary missing after cargo build under $foundSrc"
@@ -1075,8 +1119,10 @@ function Resolve-JavaHome([hashtable]$EnvMap) {
 function Get-ConveyorAgents {
     return @(
         @{ Id = "1c-analyst"; Skills = @("workspace", "platform_help", "conf_docs", "code_index", "local_research", "web_search") },
+        @{ Id = "1c-architect"; Skills = @("workspace", "platform_help", "code_index", "web_search") },
         @{ Id = "1c-yaxunit"; Skills = @("workspace", "yaxunit_docs", "platform_help", "code_index", "bsl_lint", "local_research", "web_search") },
         @{ Id = "1c-coder"; Skills = @("workspace", "platform_help", "code_index", "bsl_lint", "local_research") },
+        @{ Id = "1c-vanessa"; Skills = @("workspace", "code_index", "local_research", "web_search") },
         @{ Id = "1c-implementer"; Skills = @("workspace", "platform_help", "code_index", "local_research", "bsl_lint") }
     )
 }
@@ -1376,12 +1422,18 @@ Write-Host "OK  python ($($pythonCmd -join ' '))"
 if (-not $SkipIngest -and -not $PlatformPath) {
     $platformBins = @(Find-1cPlatformBins)
     if ($platformBins.Count -eq 0) {
-        $optionalGaps.Add("Платформа 1С (каталог bin 8.3.* с 1cv8/ibcmd) - для ingest sntx_sem. Либо укажите -PlatformPath, либо -SkipIngest.")
+        $optionalGaps.Add("Платформа 1С (каталог bin 8.3.* с 1cv8/ibcmd) - для ingest sntx_sem и сводки журнала КБ_ДиагностикаЖурнала. Либо укажите -PlatformPath, либо -SkipIngest. docs/prerequisites.md")
     }
     else {
         Write-Host "OK  1C platform bin (found $($platformBins.Count))"
     }
 }
+$journalExt = Join-Path $RepoRoot "harness\cfe\КБ_ДиагностикаЖурнала\Configuration.xml"
+if (-not (Test-Path -LiteralPath $journalExt)) {
+    throw "Нет расширения диагностики журнала: harness/cfe/КБ_ДиагностикаЖурнала. docs/prerequisites.md"
+}
+Write-Host "OK  journal diagnostics extension (harness/cfe/КБ_ДиагностикаЖурнала)"
+Write-Host "Стендовая база: загрузите это расширение и выдайте пользователю право на журнал регистрации (docs/prerequisites.md)."
 if (-not (Test-InstallStepDone "host_tools")) {
     Confirm-OptionalHostGaps @($optionalGaps)
     Complete-InstallStep "host_tools"

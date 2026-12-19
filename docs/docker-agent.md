@@ -44,13 +44,14 @@ docker compose ps
 docker compose exec kuibysheff-1c-live kbshff --version
 docker compose exec kuibysheff-1c-live oscript -version
 docker compose exec kuibysheff-1c-live bsl-indexer daemon status
-curl -fsS -u "$WEB_USER:$WEB_PASSWORD" -o /dev/null -w "portal %{http_code}\n" http://127.0.0.1:8080/
+curl -fsS -o /dev/null -w "portal %{http_code}\n" http://127.0.0.1:8080/login
+curl -s -o /dev/null -w "mcp %{http_code}\n" -X POST http://127.0.0.1:8080/mcp
 curl -fsS -u "$WEB_USER:$WEB_PASSWORD" -o /dev/null -w "conf-doc %{http_code}\n" http://127.0.0.1:8050/health
 curl -fsS -u "$WEB_USER:$WEB_PASSWORD" -o /dev/null -w "sntx %{http_code}\n" http://127.0.0.1:8051/
 curl -fsS -u "$WEB_USER:$WEB_PASSWORD" -o /dev/null -w "searx %{http_code}\n" "http://127.0.0.1:8888/search?q=test&format=json"
 ```
 
-Ожидание: `kbshff` печатает версию, демон code-index в статусе `running`, четыре URL отвечают `200`. Запрос без `-u` при заданном пароле отвечает `401`.
+Ожидание: `kbshff` печатает версию, демон code-index в статусе `running`, четыре URL портала и sidecar отвечают `200`. `POST /mcp` без bearer отвечает `401`. Портал на `:8080` Basic Auth не спрашивает: без сессии `/login` открывается, `/api/v1/configs` отвечает `401`. Порты 8050, 8051 и 8888 без `-u` при заданном пароле отвечают `401`. На Ubuntu в этих URL вместо `8080` стоит `18080`.
 
 В окружениях `sntx-sem` и `conf-doc` не должно быть `torch` и `sentence_transformers`. Эмбеддинги только внешние.
 
@@ -58,32 +59,72 @@ curl -fsS -u "$WEB_USER:$WEB_PASSWORD" -o /dev/null -w "searx %{http_code}\n" "h
 
 ## Первый запуск задачи через портал
 
-1. Открыть `http://127.0.0.1:8080/` (логин `WEB_USER` / `WEB_PASSWORD`).
-2. **Настройки.** `base_url` OpenAI-compatible API, имя переменной ключа, сам ключ, модель для каждой из четырёх стадий (`1c-analyst`, `1c-yaxunit`, `1c-coder`, `1c-implementer`). Кнопка «Проверить /models».
+1. Открыть `http://127.0.0.1:8080/admin/login` (логин `WEB_USER` / `WEB_PASSWORD`). Клиентский вход — `/login` с токеном из `/admin/tokens`.
+2. **Настройки.** `base_url` OpenAI-compatible API, ключ и модель для стадий (`1c-analyst`, `1c-architect`, `1c-yaxunit`, `1c-coder`, `1c-vanessa`). Кнопка «Проверить /models».
 3. Там же **Эмбеддинги**: `base_url`, ключ, модель (по умолчанию `text-embedding-3-small`). «Проверить /embeddings». Сохранение перезаписывает `/data/sntx-sem/config.yaml` и `/data/conf-doc/config.yaml` и перезапускает оба сервиса. У conf-doc ключ лежит в `config.yaml` на томе `/data`. У sntx-sem ключ читается из `EMBEDDINGS_API_KEY`.
 4. **Конфигурации.** Учебный «Склад» индексируется сам. Своя XML-выгрузка — zip с `Configuration.xml`. Портал регистрирует путь в code-index и индексирует conf-doc. Пока ключа эмбеддингов нет, индексируются только метаданные.
-5. **Задача.** Конфигурация, заголовок, текст брифа. «Веб-поиск» включает SearXNG на analyst и yaxunit. Одновременно выполняется один прогон, остальные ждут в очереди.
-6. **Прогоны.** `report.json`, файлы `out/` стадий, zip `out/cfe` и `out/cfe-tests`.
+5. **Заявка** (клиентский вход). Конфигурация, заголовок, текст брифа. «Веб-поиск» включает SearXNG на analyst и yaxunit. Одновременно выполняется один прогон, остальные ждут в очереди.
+6. Клиент скачивает бинарник со своей карточки. Полный лог, `report.json` и исходники — у оператора в `/admin/runs`.
 
-Родные UI, та же Basic Auth: conf-doc `:8050`, sntx-sem `:8051/admin`, SearXNG `:8888`.
+Родные UI закрыты Basic Auth оператора, не клиентским токеном: conf-doc `:8050`, sntx-sem `:8051/admin`, SearXNG `:8888`.
+
+## MCP управления
+
+Агент снаружи подключается к порталу, путь `/mcp`. Отдельный порт не нужен. На обычном compose это `http://<хост>:8080/mcp`, на Ubuntu (`docker-compose.ubuntu.yml`) — `http://<хост>:18080/mcp`. Транспорт Streamable HTTP, каждый запрос со своим заголовком. Cookie сессии браузера сервер не принимает.
+
+Токен оператора:
+
+```bash
+docker compose exec kuibysheff-1c-live cat /data/auth/operator.token
+```
+
+Фрагмент для клиента MCP (подставьте адрес и токен, секрет в репозиторий не класть):
+
+```json
+{
+  "mcpServers": {
+    "kuibysheff": {
+      "url": "http://127.0.0.1:8080/mcp",
+      "headers": {
+        "Authorization": "Bearer <operator token>"
+      }
+    }
+  }
+}
+```
+
+Оператор читает и меняет провайдеров, модели, привязки агентов, эмбеддинги, список конфигураций, сервисы и заявки, выпускает и отзывает клиентские токены. В ответах есть `api_key_set`, самого ключа нет. Перезапуск ограничен `code-index`, `conf-doc`, `sntx-sem`, `searxng`, `mcp-searxng`. Zip выгрузки загружается формой или `POST /api/admin/v1/configs/upload`, не инструментом MCP.
+
+Токен заявки вызывает только `job_get`, `job_log`, `services_list` и `job_reindex` для своей заявки. Чужой `job_id` и операторские инструменты сервер отклоняет. Клиентский токен получает 403. Агенты конвейера этот MCP не подключают: у них по-прежнему `service_admin.py` и REST.
 
 ## Платформа 1С
 
-Раскомментировать в `docker-compose.yml`:
+Хост со сборкой артефактов — Ubuntu Desktop. Linux-пакеты ставятся в `/opt/1cv8/x86_64/<версия>/`: `ibcmd` и `1cv8` лежат в каталоге версии. Каталог `bin` бывает у Windows-раскладки и у некоторых копий, его тоже надо узнавать.
 
-```yaml
-- /opt/1cv8:/opt/1cv8:ro
+Запуск на Ubuntu (порт портала 18080, потому что 8080 часто занят):
+
+```bash
+export GITHUB_TOKEN="$(gh auth token)"
+export WEB_USER=admin
+export WEB_PASSWORD='choose-a-password'
+docker compose -f docker-compose.yml -f docker-compose.ubuntu.yml up -d --build
 ```
 
-На Windows путь хоста — каталог установки, например `C:\Program Files\1cv8:/opt/1cv8:ro`. Затем `docker compose up -d`.
+Когда `/opt/1cv8` уже есть, добавьте третий файл, иначе Compose откажется монтировать несуществующий путь:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.ubuntu.yml -f docker-compose.platform.yml up -d
+```
+
+`docker-compose.platform.yml` монтирует `/opt/1cv8:/opt/1cv8:ro`. Windows-каталог `C:\Program Files\1cv8` (`ibcmd.exe`) в этот контейнер не подставлять: `.exe` не запускаются.
 
 Ingest справки (без него семантический поиск sntx-sem пустой):
 
 ```bash
-docker compose exec kuibysheff-1c-live sntx-sem ingest --platform-path /opt/1cv8/<версия>/bin
+docker compose exec kuibysheff-1c-live sntx-sem ingest --platform-path /opt/1cv8/x86_64/<версия>
 ```
 
-Флаг «Прогон YAxUnit на платформе» в форме задачи активен, только если внутри контейнера найден `ibcmd`.
+Запуск задачи требует `ibcmd` и `1cv8` под `/opt/1cv8`. Флаг «Прогон YAxUnit на платформе» виден только для расширения. Готовый файл и логи лежат в `/data/tasks/<id>`.
 
 ## Сбои
 

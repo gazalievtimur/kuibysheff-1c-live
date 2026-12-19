@@ -5,7 +5,7 @@ provider:
   base_url: "https://api.openai.com/v1"
   model: "gpt-4o"
   api_key_env: "OPENAI_API_KEY"
-  timeout_ms: 180000
+  timeout_ms: 600000
   max_retries: 3
   retry_base_delay_ms: 500
 
@@ -35,11 +35,21 @@ mcp:
     transport: http
     url: "http://127.0.0.1:3000/mcp"
     timeout_ms: 60000
+    required: false
+
+done:
+  paths:
+    - out/test-report.md
+    - out/manifest.json
+  non_empty_dirs:
+    - out/tests
+    - out/cfe-tests
 
 limits:
-  max_iterations: 80
-  max_tokens: 800000
-  max_duration_sec: 2400
+  # Harness floors: iter≥200, dur≥24000 for yaxunit on live.
+  max_iterations: 200
+  max_tokens: 8000000
+  max_duration_sec: 24000
 
 logging:
   enable_ai_log: true

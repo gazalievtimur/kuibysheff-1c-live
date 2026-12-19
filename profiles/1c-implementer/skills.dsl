@@ -5,40 +5,22 @@ skill "workspace" {
 
 skill "platform_help" {
   policy: "When metadata or directive packaging is unclear, call sntx_sem.search_help or sntx_sem.get_topic before guessing. Prefer packaging from coder sources when already clear."
-  allowed_tools: [
-    "sntx_sem.search_help",
-    "sntx_sem.get_topic"
-  ]
+  allowed_tools: ["sntx_sem.search_help", "sntx_sem.get_topic"]
 }
 
 skill "code_index" {
-  policy: "Verify against the CF baseline. Call only tools from Available MCP tools. Arguments come from agent.describe_tool. Follow in/code-index-contract.md. Do not call code-index.search or code-index.get_file. A denied tool is absent; do not repeat it. Read-only."
-  allowed_tools: [
-    "code-index.find_symbol",
-    "code-index.list_files",
-    "code-index.grep_code",
-    "code-index.grep_body",
-    "code-index.read_file",
-    "code-index.get_file_summary"
-  ]
+  policy: "Verify against CF baseline. Every call must pass repo=cf. Read in/code-index-contract.md. find_symbol needs name. Do not repeat it. Next call is read_file(path, line_start, line_end) or get_form_handlers. The object name inside a hint is an example; take owner_full_name and form_name from file_path. Do not call code-index.search or code-index.get_file. Read-only."
+  allowed_tools: ["code-index.find_symbol", "code-index.list_files", "code-index.grep_code", "code-index.grep_body", "code-index.read_file", "code-index.get_file_summary", "code-index.get_object_structure", "code-index.get_form_handlers", "code-index.search_terms"]
 }
 
 skill "local_research" {
   policy: "Read baseline CF for borrow/compare."
-  allowed_tools: [
-    "local_tools.search_docs",
-    "local_tools.read_file"
-  ]
+  allowed_tools: ["local_tools.search_docs", "local_tools.read_file"]
 }
 
 skill "bsl_lint" {
   policy: "REQUIRED after packing BSL under out/cfe: call bsl-language-server.analyze with absolute srcDir from in/bsl-lint.json. Fix packaging-related diagnostics before done=true."
-  allowed_tools: [
-    "bsl-language-server.analyze",
-    "bsl-language-server.version",
-    "bsl_language_server.analyze",
-    "bsl_language_server.version"
-  ]
+  allowed_tools: ["bsl-language-server.analyze", "bsl-language-server.version", "bsl_language_server.analyze", "bsl_language_server.version"]
 }
 
 skill "cfe-validate" {
@@ -163,7 +145,7 @@ skill "1c-platform-tools-infobase" {
 
 skill "1c-platform-tools-mcp" {
   policy: "Read this skill with profile.read_skill. It maps REAL MCP servers in this profile (code-index, sntx_sem, bsl-language-server) and forbids inventing mcp-1c-platform-tools. Platform load/dump/run goes through db-*/cfe-*/epf-* scripts via home.run, not VS Code MCP tool names."
-  allowed_tools: ["home.list", "home.read", "home.write", "home.run", "code-index.find_symbol", "code-index.read_file", "code-index.get_file_summary", "sntx_sem.search_help", "sntx_sem.get_topic", "bsl-language-server.analyze"]
+  allowed_tools: ["home.list", "home.read", "home.write", "home.run", "code-index.find_symbol", "code-index.read_file", "code-index.get_form_handlers", "sntx_sem.search_help", "sntx_sem.get_topic", "bsl-language-server.analyze"]
 }
 
 skill "1c-platform-tools-run" {

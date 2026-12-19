@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from urllib.parse import quote
 
 import httpx
@@ -12,6 +13,22 @@ BASE = os.environ.get("CONF_DOC_API_URL", "http://127.0.0.1:18050").rstrip("/")
 
 def _url(path: str) -> str:
     return BASE + path
+
+
+def _container_path(source: str) -> str:
+    """Portal may run on the host while conf-doc sees DATA_DIR as /data."""
+    data = Path(os.environ.get("DATA_DIR", "/data")).resolve()
+    src = Path(source).expanduser().resolve()
+    try:
+        rel = src.relative_to(data)
+    except ValueError:
+        return str(src)
+    prefix = (os.environ.get("CONF_DOC_DATA_PREFIX") or "").rstrip("/")
+    if prefix:
+        return f"{prefix}/{rel.as_posix()}"
+    if data != Path("/data"):
+        return f"/data/{rel.as_posix()}"
+    return str(src)
 
 
 def health() -> dict:
@@ -47,7 +64,7 @@ def ensure_slot(name: str) -> None:
 def import_path(name: str, source: str) -> None:
     response = httpx.post(
         _url(f"/configurations/{quote(name, safe='')}/import-path"),
-        json={"source": source, "mirror": False},
+        json={"source": _container_path(source), "mirror": False},
         timeout=180,
     )
     response.raise_for_status()

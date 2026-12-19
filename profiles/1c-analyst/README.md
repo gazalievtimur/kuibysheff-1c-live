@@ -6,9 +6,10 @@
 
 ## Зависимости
 
-- MCP [`1c-sntx-sem`](https://github.com/gybson63/1c-sntx-sem) (`python -m sntx_sem.mcp_server`)
+- MCP [`1c-conf-doc`](https://github.com/gybson63/1c-conf-doc) — объекты, формы и регистры прикладной конфигурации
 - [`code-index`](https://github.com/Regsorm/code-index-mcp) / `bsl-indexer` на продуктовую CF
 - SearXNG MCP по `mcp.searxngUrl` (по умолчанию `http://127.0.0.1:3000/mcp`)
-- Опционально: MCP [`1c-conf-doc`](https://github.com/gybson63/1c-conf-doc)
+
+Справка языка `sntx_sem` этой стадии не подключается: семантику BSL проверяет разработчик.
 
 Оркестратор предупреждает и продолжает, если SearXNG недоступен, если не указан `-RequireSearx`.

@@ -7,6 +7,13 @@ services:
         - github_token
 
     image: kuibysheff-1c-live
+    # kbshff home workspace uses clone3 and a user namespace. The default
+    # Docker seccomp profile hides clone3 as ENOSYS.
+    security_opt:
+      - seccomp:unconfined
+      - apparmor:unconfined
+    cap_add:
+      - SYS_ADMIN
     ports:
       - "8080:8080"
       - "8050:8050"
@@ -14,8 +21,10 @@ services:
       - "8888:8888"
     volumes:
       - kbshff-data:/data
-      # Платформа 1С с хоста (лицензия). Нужна для ingest справки и --require-platform.
-      # - /opt/1cv8:/opt/1cv8:ro
+      # Платформа 1С с хоста (лицензия). Без ibcmd и 1cv8 портал не запускает задачи.
+      # Ubuntu Desktop: docker-compose.ubuntu.yml и, когда каталог есть, docker-compose.platform.yml
+      #   /opt/1cv8/x86_64/<версия>/{ibcmd,1cv8} -> /opt/1cv8
+
     environment:
       WEB_USER: ${WEB_USER:-admin}
       WEB_PASSWORD: ${WEB_PASSWORD:-}

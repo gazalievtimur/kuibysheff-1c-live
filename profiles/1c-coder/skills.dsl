@@ -9,13 +9,13 @@ skill "platform_help" {
 }
 
 skill "code_index" {
-  policy: "Search the CF dump via MCP code-index. Call only tools from Available MCP tools. Arguments come from agent.describe_tool. Follow in/code-index-contract.md. Do not call code-index.search or code-index.get_file. A denied tool is absent; do not repeat it. Do not page metadata XML. Do not call code-index until out/coder_memory.md has inputs_read: yes."
-  allowed_tools: ["code-index.find_symbol", "code-index.list_files", "code-index.grep_code", "code-index.grep_body", "code-index.read_file", "code-index.get_file_summary"]
+  policy: "Search the CF dump via MCP code-index. Read profile code-index-contract.md (and in/code-index-contract.md if present). Every call passes repo=cf. find_symbol needs name and returns file_path plus line_start/line_end. Do not repeat the same find_symbol and do not search a very common name. Next call is read_file with that path and 1-based line range, or get_form_handlers when the hint is about form handlers. owner_full_name and form_name come from file_path, not from the example name inside the hint. Prefer get_form_handlers and read_file. grep_code and grep_body take a named pattern or regex. get_object_structure needs full_name like AccumulationRegister.ТоварыНаСкладах. Do not call code-index.search or code-index.get_file. Do not page metadata XML. Do not call code-index until out/coder_memory.md has inputs_read: yes."
+  allowed_tools: ["code-index.find_symbol", "code-index.list_files", "code-index.grep_code", "code-index.grep_body", "code-index.read_file", "code-index.get_file_summary", "code-index.get_object_structure", "code-index.get_form_handlers", "code-index.search_terms"]
 }
 
 skill "code-index" {
   policy: "Same as code_index. profile.read_skill name code-index for the MCP guide. No python script."
-  allowed_tools: ["code-index.find_symbol", "code-index.list_files", "code-index.grep_code", "code-index.grep_body", "code-index.read_file", "code-index.get_file_summary"]
+  allowed_tools: ["code-index.find_symbol", "code-index.list_files", "code-index.grep_code", "code-index.grep_body", "code-index.read_file", "code-index.get_file_summary", "code-index.get_object_structure", "code-index.get_form_handlers", "code-index.search_terms"]
 }
 
 skill "sntx-sem" {
@@ -54,12 +54,12 @@ skill "cf-validate" {
 }
 
 skill "cfe-borrow" {
-  policy: "Read this skill with profile.read_skill (name only, no scripts path) before any borrowed form XML. Run cfe-borrow.py with home.run program python and -ConfigPath from the contract. The script clears the form module: read Module.bsl first and write it back afterwards. Then one form-edit for attributes/table and elementEvents together. Do not re-borrow in a loop. done=true only when BaseForm+ObjectBelonging=Adopted AND agreed handlers exist in Form.xml Events and Module.bsl."
+  policy: "Read this skill with profile.read_skill (name only, no scripts path) before any borrowed form XML. Run cfe-borrow.py with home.run program python and -ConfigPath from the contract. Do NOT pass -BorrowMainAttribute when only adding form attributes/tables (script strips xr:DataPath/ChoiceParameterLinks so Designer can load). Pass -BorrowMainAttribute only to add object attributes onto the form. The script clears the form module: read Module.bsl first and write it back afterwards. Then one form-edit for attributes/table and elementEvents together. After form-edit, cfe-borrow Catalog/Enum types printed by form-edit if not already adopted. Do not re-borrow the same form in a loop. done=true only when BaseForm+ObjectBelonging=Adopted AND agreed handlers exist in Form.xml Events and Module.bsl AND cfe-validate has 0 errors."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "cfe-init" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "REQUIRED first CFE write. Read this skill with profile.read_skill. Run cfe-init.py with home.run program python, -OutputDir this home out/src, and -ConfigPath from in/code-index-contract.md (mandatory — copies dump format version from the CF). Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
@@ -69,12 +69,12 @@ skill "cfe-patch-method" {
 }
 
 skill "cfe-diff" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Optional after cfe-validate for kind=cfe: Mode A vs CF ConfigPath. Read this skill with profile.read_skill. Run its python script with home.run program python. Write results only under out/. Do not treat extra borrowed pictures/enums as a reason to rewrite the dump."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "cfe-validate" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "REQUIRED for kind=cfe after out/src is complete and before code-report/done=true. Read this skill with profile.read_skill. Run cfe-validate.py with home.run program python on this home out/src. Write results only under out/. Do not skip for 1c-implementer."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
@@ -109,7 +109,7 @@ skill "form-remove" {
 }
 
 skill "form-validate" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "REQUIRED for kind=cfe after form-edit/Module.bsl and before code-report/done=true. Read this skill with profile.read_skill. Run form-validate.py with home.run program python on each borrowed or edited Form.xml under out/src. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
@@ -201,4 +201,9 @@ skill "erf-validate" {
 skill "odata" {
   policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
+}
+
+skill "service-admin" {
+  policy: "Optional remote admin of this job only. Read this skill with profile.read_skill. Run service_admin.py from in/service-admin.txt via home.run program python. Subcommands: status, log, health, reindex. Do not pass or print the token. Do not call any other admin URL."
+  allowed_tools: ["home.list", "home.read", "home.run"]
 }

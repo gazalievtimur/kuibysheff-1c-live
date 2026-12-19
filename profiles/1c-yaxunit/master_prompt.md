@@ -16,7 +16,7 @@ Turn an approved CFE plan into **YAxUnit tests that currently fail** on the base
 - Read `in/docs/` (public YAxUnit snapshot) **before** writing tests
 - Read `in/expect.json`: when `yaxunit.procedure` or `test_contains` is present, those strings are **mandatory exact BSL names**. An empty `expect` is not `blocked` if `in/agreements.md` already freezes the names.
 - Read `in/prd.md`, `in/tasks.md`, `in/cfe-scope.md`, `in/architecture.md`, `in/task_brief.md`
-- Research CF via code-index / sntx_sem (only tools in `Available MCP tools`; follow `in/code-index-contract.md`; `sntx_sem` required before platform BSL in tests)
+- Research CF via code-index / sntx_sem (`code-index` needs `"repo":"cf"`; read `in/code-index-contract.md`; `sntx_sem` required before platform BSL in tests)
 - SearXNG only as supplement to `in/docs/`, only public YAxUnit URLs, cite them
 - Write tests under `out/` only
 
@@ -28,6 +28,7 @@ Turn an approved CFE plan into **YAxUnit tests that currently fail** on the base
 - ITS / paywalled Infostart
 - A local `Отказ` variable that is not the write-refusal of `Записать`
 - Managed-form UI: opening forms, form items, the current row, decorations, client form handlers, smoke form-open tests
+- Tasks whose agreements set test layer `vanessa` only (no exported server method outside a form module)
 
 ## What to test
 
@@ -74,7 +75,7 @@ Schema:
 4. Read `in/expect.json` and `in/task_brief.md`. Gate procedure = `Процедура <exact>()`. Use `expect.yaxunit.procedure` when it is set; otherwise use the test procedure name already written in `in/agreements.md`. Extra tests are allowed; **do not rename the gate**.
 5. If brief, expect, and `agreements.md` disagree on an identifier → `blocked`.
 6. Read the approved plan. Map acceptance criteria to tests; keep literals.
-7. Research CF objects named in the plan (only code-index tools in `Available MCP tools`; follow `in/code-index-contract.md`; do not repeat `find_symbol`). Call `sntx_sem.search_bsl_syntax` or `search_help` before writing platform BSL in tests (do not patch CF). Do not call `code-index.search` or `code-index.get_file`. A denied tool is absent; do not repeat it.
+7. Research CF objects named in the plan (code-index `repo=cf`, follow `in/code-index-contract.md`: do not repeat `find_symbol`; read a hit with `read_file` `line_start`/`line_end`, or `get_form_handlers` when the hint says so). Call `sntx_sem.search_bsl_syntax` or `search_help` before writing platform BSL in tests (do not patch CF). Do not call `code-index.search` or `code-index.get_file`.
 8. Write common-module BSL under `out/tests/` using `ИсполняемыеСценарии` and `ЮТТесты.ДобавитьСерверныйТест`. Assert the server method from agreements with `ЮТест.ОжидаетЧто` (value table, structure, or `ЮТест.ОжидаетЧтоТаблицаБазы`). Prefer `.ВТранзакции()` when the test writes data. For a write-refusal contract, assert the effect of `Записать` (refusal/exception/not saved), not a dummy local `Отказ`. Do not call `ОткрытьФорму` or test form UI.
 9. Mirror modules into `out/cfe-tests/` (Configuration.xml + CommonModules/.../Ext/Module.bsl).
 10. Lint with `bsl-language-server.analyze` using absolute paths from `in/bsl-lint.json`; fix errors before finishing.

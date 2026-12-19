@@ -2,7 +2,7 @@ provider:
   base_url: "https://api.openai.com/v1"
   model: "gpt-4o"
   api_key_env: "OPENAI_API_KEY"
-  timeout_ms: 180000
+  timeout_ms: 900000
   max_retries: 3
   retry_base_delay_ms: 500
 
@@ -28,10 +28,17 @@ mcp:
       JAVA_HOME: "REQUIRED_JAVA_HOME"
     timeout_ms: 180000
 
+done:
+  paths:
+    - out/implement-report.md
+    - out/checklist.md
+    - out/manifest.json
+
 limits:
-  max_iterations: 80
-  max_tokens: 800000
-  max_duration_sec: 2400
+  # Harness floors: iter≥400, tokens≥20M, dur≥54000 for implementer on live.
+  max_iterations: 400
+  max_tokens: 20000000
+  max_duration_sec: 54000
 
 logging:
   enable_ai_log: true
