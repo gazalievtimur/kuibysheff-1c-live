@@ -1,10 +1,14 @@
 provider:
   base_url: "https://api.openai.com/v1"
-  model: "gpt-4o"
+  # Live: KBSHFF_PROVIDER_MODEL_1C_CODER (Polza/OpenRouter slug).
+  model: "deepseek/deepseek-v4.1-flash-1214"
   api_key_env: "OPENAI_API_KEY"
-  timeout_ms: 180000
+  timeout_ms: 900000
   max_retries: 3
   retry_base_delay_ms: 500
+  # DeepSeek v4.1 flash: thinking обязателен, effort high (Polza/OpenRouter).
+  effort: high
+  thinking: true
 
 mcp:
   - name: "sntx_sem"
@@ -28,10 +32,18 @@ mcp:
       JAVA_HOME: "REQUIRED_JAVA_HOME"
     timeout_ms: 180000
 
+done:
+  paths:
+    - out/code-report.md
+    - out/files-index.md
+    - out/manifest.json
+  non_empty_dirs:
+    - out/src
+
 limits:
-  max_iterations: 100
-  max_tokens: 800000
-  max_duration_sec: 2400
+  max_iterations: 120
+  max_tokens: 10000000
+  max_duration_sec: 21600
 
 logging:
   enable_ai_log: true
@@ -53,13 +65,18 @@ access:
   filesystem:
     home:
       read: ["."]
-      write: ["out/", "notes/"]
+      write: ["out/", "notes/", "coder_memory.md"]
     workspace:
       root: "../../../src/cf"
       read: ["."]
     input_roots:
       - "."
   run:
+    max_args: 32
+    max_arg_chars: 4096
+    max_output_chars: 16384
+    max_timeout_ms: 120000
+    max_processes: 16
     programs:
       - name: rg
         executable: rg

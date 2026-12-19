@@ -5,20 +5,11 @@ provider:
   base_url: "https://api.openai.com/v1"
   model: "gpt-4o"
   api_key_env: "OPENAI_API_KEY"
-  timeout_ms: 180000
+  timeout_ms: 900000
   max_retries: 3
   retry_base_delay_ms: 500
 
 mcp:
-  - name: "sntx_sem"
-    # Live eval перезаписывает command/args: SNTX_SEM_PYTHON или бинарь sntx-sem.
-    command: "python"
-    args: ["-m", "sntx_sem.mcp_server"]
-    env:
-      SNTX_SEM_CONFIG: "REQUIRED_SNTX_SEM_CONFIG"
-      SNTX_SEM_MCP_LOG_LEVEL: "INFO"
-    timeout_ms: 60000
-
   - name: "code-index"
     command: "REQUIRED_BSL_INDEXER"
     args: ["serve", "--path", "cf=../../../src/cf"]
@@ -28,11 +19,21 @@ mcp:
     transport: http
     url: "http://127.0.0.1:3000/mcp"
     timeout_ms: 60000
+    required: false
+
+done:
+  paths:
+    - out/agreements.md
+    - out/prd.md
+    - out/architecture.md
+    - out/tasks.md
+    - out/manifest.json
 
 limits:
-  max_iterations: 100
-  max_tokens: 800000
-  max_duration_sec: 2400
+  # Harness floors: iter≥200, tokens≥20M, dur≥54000 for analyst on live.
+  max_iterations: 200
+  max_tokens: 20000000
+  max_duration_sec: 54000
 
 logging:
   enable_ai_log: true

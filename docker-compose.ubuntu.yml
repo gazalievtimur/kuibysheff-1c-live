@@ -1,0 +1,11 @@
+# Ubuntu Desktop. Host port 8080 is often already taken; the portal is published on 18080.
+# Platform mount is a separate file: docker-compose.platform.yml (only when /opt/1cv8 exists).
+services:
+  kuibysheff-1c-live:
+    environment:
+      IBCMD_PATH: /opt/1cv8/x86_64/8.3.27.2342/ibcmd
+    ports: !override
+      - "18080:8080"
+      - "8050:8050"
+      - "8051:8051"
+      - "8888:8888"

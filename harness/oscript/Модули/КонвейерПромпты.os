@@ -16,8 +16,20 @@
 			Иглы.Добавить(Строка(Элемент));
 		КонецЕсли;
 	КонецЦикла;
-	Preamble = "Read in/agreements-protocol.md and in/agreements.json first. Identifiers are literals (no synonyms, no renaming)." + Символы.ПС
-		+ "Read in/artifact.json. kind=" + Вид + "." + Символы.ПС;
+	Если Стадия = "vanessa" Тогда
+		Preamble = "Read in/vanessa-goal.md first (single goal). Then agreements-protocol and agreements.json. Identifiers are literals." + Символы.ПС
+			+ "Read in/artifact.json. kind=" + Вид + "." + Символы.ПС
+			+ "Honor in/required-deliverables.md. Gate scenario + feature_contains from expect are mandatory." + Символы.ПС
+			+ "If in/handoff.md exists, read it first; otherwise write the gate feature immediately after docs." + Символы.ПС;
+	Иначе
+		Preamble = "Read in/agreements-protocol.md and in/agreements.json first. Identifiers are literals (no synonyms, no renaming)." + Символы.ПС
+			+ "Read in/artifact.json. kind=" + Вид + "." + Символы.ПС
+			+ "Read in/required-deliverables.md: the orchestrator blocks the next stage until every listed out/ path exists." + Символы.ПС
+			+ "If in/handoff.md or in/handoff.json exists, read it first and complete those missing files before anything else." + Символы.ПС
+			+ "If a previous stage omitted a file you need, do not invent it. Write out/handoff.json "
+			+ "(schema kuibysheff-handoff-v1, from=this stage, to=target stage, items:[{path,why}], message) "
+			+ "and still write your own out/ deliverables. The orchestrator re-runs `to`." + Символы.ПС;
+	КонецЕсли;
 	GateLine = "";
 	Если ЗначениеЗаполнено(ПроцедураИмя) Или Иглы.Количество() > 0 Тогда
 		Куски = Новый Массив;
@@ -31,6 +43,12 @@
 	КонецЕсли;
 	Если Стадия = "analyst" Тогда
 		Возврат Preamble + ТекстАналитика(Вид, ProductId, ПроцедураИмя) + "Return JSON only on every turn.";
+	ИначеЕсли Стадия = "architect" Тогда
+		Возврат Preamble + ТекстАрхитектора(Вид) + "Return JSON only on every turn.";
+	ИначеЕсли Стадия = "review" Тогда
+		Возврат Preamble + ТекстРевью() + "Return JSON only on every turn.";
+	ИначеЕсли Стадия = "vanessa" Тогда
+		Возврат Preamble + ТекстVanessa() + "Return JSON only on every turn.";
 	ИначеЕсли Стадия = "yaxunit" Тогда
 		Возврат Preamble
 			+ "Write YAxUnit tests for the approved plan. Read in/docs/ first "
@@ -115,23 +133,30 @@
 		+ "If the test requires an effect that is neither in tasks.md nor produced by the test's own data, set phase blocked, leave out/src empty, and write the blocked report. "
 		+ "CF lookup is code-index only, always repo=cf. Read in/code-index-contract.md. "
 		+ "Call only tools from Available MCP tools. Do not repeat the same find_symbol. "
+		+ "denied means the tool is absent; do not call it again. "
 		+ "Do not call code-index.search or code-index.get_file. Do not page metadata XML with local_tools. "
 		+ "Do not point home.run rg or python at the configuration tree. "
+		+ "For home.run python: use SNTX_SEM_PYTHON venv (import lxml must work). "
+		+ "If 'No module named lxml' or pip/ensurepip fails twice on validate scripts, stop: done=false, "
+		+ "write coder_memory.md with Stopped=lxml-env, do not loop install or re-read skills. "
 		+ "sntx_sem.get_topic takes topic_id from the search hit." + Символы.ПС;
 КонецФункции
 
 Функция ТекстКодера(Вид)
 	Память = ТекстПамятиКодера();
 	Если Вид = "cfe" Тогда
-		Возврат "Implement approved bsl/metadata steps from in/tasks.md into out/src/." + Символы.ПС
+		Возврат "Implement approved bsl/metadata steps from in/tasks.md into out/src/ as a CFE dump." + Символы.ПС
 			+ Память
+			+ "If in/coder-brief.md exists, treat it as the primary contract; do not spend turns on exploratory grep_code/grep_body after the target module is known." + Символы.ПС
+			+ "If in/architect-code-review.md has Must fix, apply only those edits to existing out/src." + Символы.ПС
+			+ "Follow architecture binding. Do not run Designer, ibcmd, or BuildCfe — the orchestrator compiles out/src." + Символы.ПС
 			+ "Before writing BSL/directives, call sntx_sem.search_bsl_syntax or search_help "
 			+ "(then get_topic with topic_id). After writing sources, call "
 			+ "bsl-language-server.analyze with srcDir from in/bsl-lint.json. "
-			+ "Do not rename tests. Skip cfe_packaging. Write code-report.md "
+			+ "Do not rename tests. Skip binary packaging. Write code-report.md "
 			+ "(verification table), files-index.md, "
 			+ "manifest.json (apply_mode=none)." + Символы.ПС
-			+ "Write code-report.md last, after out/src is complete." + Символы.ПС;
+			+ "Write the first out/src file by iteration 12. Write code-report.md last, after out/src is complete." + Символы.ПС;
 	КонецЕсли;
 	Куда = ?(Вид = "epf", "external data processor", "external report");
 	Возврат "Implement approved bsl/metadata steps from in/tasks.md into out/src/ as ordinary modules of an " + Куда + "." + Символы.ПС
@@ -147,6 +172,25 @@
 		+ "Write code-report.md last, after out/src is complete." + Символы.ПС;
 КонецФункции
 
+Функция ТекстРетраяHandoff() Экспорт
+	Возврат "Read in/handoff.md and in/handoff.json first. Another stage (or scoring) listed missing files. "
+		+ "Write only those files (and keep existing out/src). Do not restart from cfe-init. "
+		+ "Do not call ibcmd or Designer. Then done=true." + Символы.ПС;
+КонецФункции
+
+Функция ТекстРетраяПриёмки(Стадия, ВидАртефакта = "cfe") Экспорт
+	Вид = НРег(СокрЛП(Строка(ВидАртефакта)));
+	Если Вид <> "epf" И Вид <> "erf" Тогда
+		Вид = "cfe";
+	КонецЕсли;
+	Возврат "Read in/orchestrator-feedback.md first. The orchestrator rejected the previous turn of this stage. "
+		+ "Do not treat goal_reached as success until that gate is green. "
+		+ ?(Стадия = "coder" И Вид = "cfe",
+			"For CFE: produce a loadable dump under out/src including Configuration.xml (cfe-init). Keep existing BSL. Then code-report.md. ",
+			"Fix the missing deliverable named in the feedback. ")
+		+ "Do not call ibcmd or Designer." + Символы.ПС;
+КонецФункции
+
 Функция ТекстРетраяСборки(Стадия, ВидАртефакта = "cfe", КаскадКодера = Ложь) Экспорт
 	Вид = НРег(СокрЛП(Строка(ВидАртефакта)));
 	Если Вид <> "epf" И Вид <> "erf" Тогда
@@ -159,7 +203,7 @@
 	Если Стадия = "coder" Тогда
 		Возврат Префикс
 			+ "Repair out/src only. Do not write out/" + Каталог + "/ packaging trees. "
-			+ ?(КаскадКодера, "The implementer already failed packaging; the BSL/metadata in out/src is the root cause.", "")
+			+ "The orchestrator (СборкаАртефакта.os) builds the binary from out/src."
 			+ Символы.ПС;
 	КонецЕсли;
 	Возврат Префикс
@@ -167,15 +211,48 @@
 		+ "Re-copy or re-pack from in/coder/ as needed. Keep out/cfe-tests/ for cfe." + Символы.ПС;
 КонецФункции
 
+Функция ТекстАрхитектора(Вид)
+	Возврат "Turn the analyst work order into a binding contract for 1c-coder. "
+		+ "Write out/architecture.md with Применённые стандарты and Реализация (binding для кодера), "
+		+ "refined out/tasks.md, out/agreements.md, out/manifest.json (apply_mode=none). "
+		+ "code-index: only Available MCP tools, always repo=cf. "
+		+ "denied by access policy means the tool does not exist on this server — never retry it. "
+		+ "After one successful CF lookup, write deliverables; do not grep until the token limit. "
+		+ "Do not write out/src. Do not build .cfe. kind=" + Вид + "." + Символы.ПС;
+КонецФункции
+
+Функция ТекстРевью()
+	Возврат "Code-review mode: follow in/review-brief.md. "
+		+ "Review implemented BSL against in/architecture.md and in/Module.bsl. "
+		+ "Write out/architect-code-review.md (Вердикт, Must fix, Should fix, Nit, Поручение кодеру). "
+		+ "If coder omitted a required file (code-report.md, Configuration.xml), also write out/handoff.json to=coder. "
+		+ "and out/manifest.json (apply_mode=none, stage=architect-code-review). "
+		+ "Do not write out/src. Do not build .cfe." + Символы.ПС;
+КонецФункции
+
+Функция ТекстVanessa()
+	Возврат "Author-only stage: write Vanessa Automation Gherkin under out/features/. Do not run 1C. "
+		+ "Primary contract: in/vanessa-goal.md, then in/vanessa-brief.md if present, then expect.vanessa.scenario. "
+		+ "Read in/docs/standard-steps.md before inventing steps. "
+		+ "Missing prd.md or cfe-scope.md is OK — do not search for them. "
+		+ "Do not call searxng. Prefer zero code-index; at most 2 calls only if a UI name is absent from agreements. "
+		+ "First home.write = gate .feature by iteration 8; vanessa-report.md + manifest.json by iteration 12. "
+		+ "Otherwise blocked — do not keep researching CF. "
+		+ "Orchestrator rejects features without the exact gate scenario / feature_contains needles. "
+		+ "Write out/vanessa-report.md (verification table) and out/manifest.json (apply_mode=none)." + Символы.ПС;
+КонецФункции
+
+Функция ТекстПостРевью() Экспорт
+	Возврат "Post-review fix mode: read in/architect-code-review.md. "
+		+ "Apply Must fix and Поручение кодеру to existing out/src only. "
+		+ "Do not cfe-init from scratch. Do not run Designer or ibcmd." + Символы.ПС;
+КонецФункции
+
 Функция ТекстСборщика(Вид)
 	Если Вид = "cfe" Тогда
-		Возврат "Package coder sources from in/coder/ into out/cfe/ per in/cfe-scope.md." + Символы.ПС
-			+ "Read in/agreements.md and in/code-index-contract.md. code-index repo=cf. "
-			+ "Call only tools from Available MCP tools. Do not repeat find_symbol. "
-			+ "Do not call code-index.search or get_file. "
-			+ "Copy in/cfe-tests/ to out/cfe-tests/ without rewriting tests. "
-			+ "Write implement-report.md (verification table), checklist.md, "
-			+ "manifest.json (apply_mode=copy_out)." + Символы.ПС;
+		Возврат "kind=cfe is not this role. Do not copy out/src to out/cfe. "
+			+ "Write implement-report.md telling the orchestrator to build the binary from coder out/src via СборкаАртефакта.os, "
+			+ "plus checklist.md and manifest.json (apply_mode=none). Then done=true." + Символы.ПС;
 	КонецЕсли;
 	Каталог = Вид;
 	Элемент = ?(Вид = "epf", "ExternalDataProcessor", "ExternalReport");

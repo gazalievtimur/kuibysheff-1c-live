@@ -14,8 +14,8 @@ skill "conf-doc" {
 }
 
 skill "code_index" {
-  policy: "Optional, one call, only when conf_doc did not return the form. Call only a tool from Available MCP tools. Arguments come from agent.describe_tool. Follow in/code-index-contract.md. Do not call search or get_file. A denied tool is absent; do not repeat it. daemon_offline means stop using this skill."
-  allowed_tools: ["code-index.find_symbol", "code-index.list_files", "code-index.read_file", "code-index.get_file_summary"]
+  policy: "Optional, one call, only when conf_doc did not return the form. Always pass repo=cf. find_symbol needs name. list_files uses path_prefix or pattern. get_object_structure needs full_name. get_file_summary needs path. Do not call search or get_file. daemon_offline means stop using this skill."
+  allowed_tools: ["code-index.find_symbol", "code-index.list_files", "code-index.get_object_structure", "code-index.get_file_summary"]
 }
 
 skill "web_search" {
@@ -55,5 +55,10 @@ skill "1cconfinfo" {
 
 skill "db-list" {
   policy: "Read this skill with profile.read_skill before inspecting metadata. Run its python script with home.run program python. Do not invent field names."
+  allowed_tools: ["home.list", "home.read", "home.run"]
+}
+
+skill "service-admin" {
+  policy: "Optional remote admin of this job only. Read this skill with profile.read_skill. Run service_admin.py from in/service-admin.txt via home.run program python. Subcommands: status, log, health, reindex. Do not pass or print the token. Do not call any other admin URL."
   allowed_tools: ["home.list", "home.read", "home.run"]
 }

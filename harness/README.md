@@ -7,10 +7,9 @@ Live-eval для оттачивания `kbshff` + профилей `profiles/1c
 
 Машинный bootstrap (провайдер через `kbshff config … provider set`, MCP в `tools/`): [`scripts/install.ps1`](../scripts/install.ps1). How-to: [`docs/howto-pipeline.md`](../docs/howto-pipeline.md). Предустановка: [`docs/prerequisites.md`](../docs/prerequisites.md) (Node/Java для штатного BSL LS — опционально).
 
-Конвейер: **analyst → yaxunit → coder → implementer**. YAxUnit пишет TDD-тесты
-(падают на baseline CF) по утверждённому плану и снимку публичной документации;
-coder реализует против этих тестов; implementer упаковывает feature-CFE и копирует
-сгенерированное тестовое CFE.
+Конвейер CFE: **analyst → architect → yaxunit → coder → СборкаАртефакта.os → architect-review**.
+YAxUnit пишет TDD-тесты (падают на baseline CF); coder пишет dump в `out/src`;
+**`.cfe` / `.epf` / `.erf` собирает OneScript-оркестратор** (`СборкаАртефакта.os` из `coder/out/src`). Агент `1c-implementer` не запускается.
 
 ## Структура
 
@@ -22,7 +21,7 @@ harness/
   bank/*.json                 live-задачи (gate по умолчанию: cfe-qty-check-01)
   products/sklad.yaml
   oscript/Модули/             eval, score, fixture, platform (OneScript)
-  run.os / eval.os            четырёхстадийный harness
+  run.os / eval.os            OneScript-оркестратор (стадии + сборка .cfe)
   assert-regression.os        проверка report.json
   run-yaxunit.os              опциональный шаг ibcmd / платформы
   gen-fixture.os              XML фикстуры (BSL не перезаписывается)
@@ -43,6 +42,12 @@ harness/
 | API-ключ провайдера | Из `agent-config.local.yaml` или `profiles/1c-analyst/agent-config.example.yaml` |
 | `SNTX_SEM_CONFIG` | Путь к `config.yaml` [`1c-sntx-sem`](https://github.com/gybson63/1c-sntx-sem) |
 | `SNTX_SEM_PYTHON` / `sntx-sem` | Runtime **MCP** `sntx_sem` (не harness). Либо явный интерпретатор, либо `1c-sntx-sem/.venv/.../python`, либо `sntx-sem` в PATH |
+| `python` в PATH | `programs.python.executable` и `runtime_read_roots`: корень интерпретатора/venv, **base `home=` из `pyvenv.cfg`** (иначе venv падает с exit 103), плюс runtime skills агента и CF dump |
+| `KUIBYSHEFF_SKILLS_ROOT` | Опционально: корень пакетов skills (`…/runtime/skills` или сразу каталог агента). Иначе: `profiles/<agent>/skills`, затем `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\<agent>`. Импорт в run: `.kuibysheff/runtime/skills/<agent>` |
+| `KBSHFF_PROVIDER_EFFORT` / `KBSHFF_PROVIDER_THINKING` | Опционально; иначе из YAML. Для **coder** (DeepSeek flash) по умолчанию `high` / `true` |
+| `KBSHFF_PROVIDER_EFFORT_1C_CODER` / `KBSHFF_PROVIDER_THINKING_1C_CODER` | Переопределяют effort/thinking только у разработчика |
+| `KBSHFF_PROVIDER_MODEL_1C_CODER` | Модель Polza/OpenRouter для `1c-coder` (stand: `deepseek/deepseek-v4.1-flash-1214`) |
+| `KBSHFF_PROVIDER_TIMEOUT_MS` | Опционально; иначе YAML `timeout_ms`. Полный HTTP timeout reqwest. При `thinking=true` пол ≥600000; для coder ≥900000 (иначе обрезанный JSON → decode/transport error) |
 | `BSL_INDEXER` / `CODE_INDEX_BIN` | Путь к `bsl-indexer` из [`code-index-mcp`](https://github.com/Regsorm/code-index-mcp) (Releases или `cargo build -p bsl-indexer`) |
 | `CODE_INDEX_HOME` | Опционально; по умолчанию каталог `bsl-indexer` (там `daemon.toml`) |
 | `BSL_LS_MCP` / `BSL_LS_SERVER` | Путь к `bsl-ls-mcp/server.js` (Node MCP поверх JAR, стиль ЗУП) |
@@ -53,11 +58,9 @@ harness/
 `run.ps1` / `run.sh` по умолчанию ставят `KUIBYSHEFF_ALLOW_UNSANDBOXED_MCP=1`, чтобы stdio MCP
 (`sntx_sem`, `code-index`, `bsl-language-server`) стартовали в очищенном окружении worker'а.
 
-**code-index:** MCP `serve` — транспорт поверх daemon `bsl-indexer`
-([Regsorm/code-index-mcp](https://github.com/Regsorm/code-index-mcp)).
-Eval регистрирует `harness/cf` в `daemon.toml` (alias `cf`) и перезагружает daemon.
-Каждый вызов `code-index.*` должен передавать `"repo":"cf"` (kbshff также подставляет
-`repo`, если у сервера один `--path`-alias).
+**code-index:** MCP — нативный `code-index.exe serve --path cf=<dump>` (рядом с `bsl-indexer`,
+или `CODE_INDEX_MCP` / `CODE_INDEX_BIN`). Демон индексирует выгрузку; `serve` — stdio-транспорт.
+Каждый вызов `code-index.*` передаёт `"repo":"cf"`.
 
 **bsl-language-server:** подключён на yaxunit / coder / implementer (тесты тоже BSL).
 После записи исходников агенты должны вызвать `analyze` с абсолютным `srcDir` из
@@ -109,6 +112,8 @@ $env:OPENAI_API_KEY = "..."   # или api_key_env провайдера из к�
 .\harness\run.ps1 -TaskId cfe-negative-stock-01,cfe-http-filter-01
 .\harness\run.ps1 -All
 .\harness\run.ps1 -RequirePlatform
+oscript -encoding=utf-8 harness/run.os --from-stage coder   # продолжить с кодера, дома аналитика/архитектора из runs/LATEST
+oscript -encoding=utf-8 harness/run.os --from-stage coder --resume-from harness/runs/20261129-153022
 ```
 
 ```bash

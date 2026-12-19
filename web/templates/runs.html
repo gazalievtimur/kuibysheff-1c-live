@@ -1,17 +1,27 @@
 {% extends "base.html" %}
-{% block title %}Прогоны{% endblock %}
+{% block title %}Заявки{% endblock %}
 {% block body %}
-<h1>Прогоны</h1>
+<h1>Заявки</h1>
+{% if not admin %}
+<p><a class="button" href="/tasks/new">Новая заявка</a></p>
+{% endif %}
 <table>
-  <tr><th>id</th><th>продукт</th><th>итог</th></tr>
+  <tr>
+    <th>id</th><th>заголовок</th><th>результат</th><th>статус</th>
+    {% if admin %}<th>токены</th>{% endif %}
+  </tr>
   {% for run in runs %}
   <tr>
-    <td><a href="/runs/{{ run.id }}">{{ run.id }}</a></td>
-    <td>{{ run.product }}</td>
-    <td>{{ run.passed }} / {{ run.total }} прошло, ошибок {{ run.failed }}</td>
+    <td><a href="{% if admin %}/admin/runs/{{ run.id }}{% else %}/runs/{{ run.id }}{% endif %}">{{ run.id }}</a></td>
+    <td>{{ run.title }}</td>
+    <td>{{ run.artifact }}</td>
+    <td>{{ run.status }}{% if admin and run.passed is not none %} ({{ run.passed }} / {{ run.total_tasks }}){% endif %}</td>
+    {% if admin %}
+    <td>{% if run.tokens is not none %}{{ run.tokens }}{% else %}<span class="muted">—</span>{% endif %}</td>
+    {% endif %}
   </tr>
   {% else %}
-  <tr><td colspan="3" class="muted">Пока нет завершённых прогонов с report.json.</td></tr>
+  <tr><td colspan="{{ 5 if admin else 4 }}" class="muted">Пока нет заявок.</td></tr>
   {% endfor %}
 </table>
 {% endblock %}
