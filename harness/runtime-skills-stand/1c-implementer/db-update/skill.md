@@ -1,17 +1,12 @@
-﻿---
-name: db-update
-description: Обновление конфигурации базы данных 1С. Используй когда пользователь просит обновить БД, применить конфигурацию, UpdateDBCfg
-argument-hint: "[database]"
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
-  - AskUserQuestion
----
-
 # /db-update — Обновление конфигурации БД
 
-Применяет изменения основной конфигурации к конфигурации базы данных (`/UpdateDBCfg`). Обязательный шаг после `/db-load-cf`, `/db-load-xml`, `/db-load-git`.
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/db-update.py`. Copy the file you need to `out/tools/`.
+
+Обновление конфигурации базы данных 1С. Используй когда пользователь просит обновить БД, применить конфигурацию, UpdateDBCfg
 
 ## Usage
 
@@ -35,7 +30,7 @@ allowed-tools:
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/db-update.ps1 <параметры>
+python out/tools/db-update.py <параметры>
 ```
 
 ### Параметры скрипта
@@ -83,17 +78,11 @@ powershell.exe -NoProfile -File scripts/db-update.ps1 <параметры>
 
 ```powershell
 # Обычное обновление (файловая база)
-powershell.exe -NoProfile -File scripts/db-update.ps1 -InfoBasePath "C:\Bases\MyDB" -UserName "Admin"
+python out/tools/db-update.py -InfoBasePath "C:\Bases\MyDB" -UserName "Admin"
 
 # Динамическое обновление (серверная база)
-powershell.exe -NoProfile -File scripts/db-update.ps1 -InfoBaseServer "srv01" -InfoBaseRef "MyDB" -UserName "Admin" -Password "secret" -Dynamic "+"
+python out/tools/db-update.py -InfoBaseServer "srv01" -InfoBaseRef "MyDB" -UserName "Admin" -Password "secret" -Dynamic "+"
 
 # Обновление расширения
-powershell.exe -NoProfile -File scripts/db-update.ps1 -InfoBasePath "C:\Bases\MyDB" -UserName "Admin" -Extension "МоёРасширение"
+python out/tools/db-update.py -InfoBasePath "C:\Bases\MyDB" -UserName "Admin" -Extension "МоёРасширение"
 ```
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-implementer\db-update\scripts\db-update.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

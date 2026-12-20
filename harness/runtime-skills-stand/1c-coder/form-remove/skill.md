@@ -1,20 +1,12 @@
-﻿---
-name: form-remove
-description: Удалить форму из объекта 1С (обработка, отчёт, справочник, документ и др.)
-argument-hint: <ObjectName> <FormName>
-disable-model-invocation: true
-allowed-tools:
-  - Bash
-  - Read
-  - Write
-  - Edit
-  - Glob
-  - Grep
----
-
 # /form-remove — Удаление формы
 
-Удаляет форму и убирает её регистрацию из корневого XML объекта.
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/remove-form.py`. Copy the file you need to `out/tools/`.
+
+Удалить форму из объекта 1С (обработка, отчёт, справочник, документ и др.)
 
 ## Usage
 
@@ -31,7 +23,7 @@ allowed-tools:
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/remove-form.ps1 -ObjectName "<ObjectName>" -FormName "<FormName>" [-SrcDir "<SrcDir>"]
+python out/tools/remove-form.py -ObjectName "<ObjectName>" -FormName "<FormName>" [-SrcDir "<SrcDir>"]
 ```
 
 ## Что удаляется
@@ -45,9 +37,3 @@ powershell.exe -NoProfile -File scripts/remove-form.ps1 -ObjectName "<ObjectName
 
 - `<SrcDir>/<ObjectName>.xml` — убирается `<Form>` из `ChildObjects`
 - Если удаляемая форма была DefaultForm — очищается значение DefaultForm
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-coder\form-remove\scripts\remove-form.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

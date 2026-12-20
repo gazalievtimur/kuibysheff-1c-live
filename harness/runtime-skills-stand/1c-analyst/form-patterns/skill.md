@@ -1,17 +1,8 @@
----
-name: form-patterns
-description: Справочник паттернов компоновки управляемых форм 1С. Используй как справочник при проектировании форм — архетипы, конвенции, продвинутые приёмы
-argument-hint: (no arguments)
-allowed-tools: []
----
-
 # /form-patterns — паттерны компоновки форм
 
-Справочник типовых паттернов дизайна управляемых форм 1С. Вызывай **перед** проектированием формы через `/form-compile`, когда требования пользователя не детализируют расположение элементов.
+## Kuibysheff
 
-**Как использовать:** выбери подходящий архетип, применяй конвенции именования, при необходимости используй продвинутые паттерны.
-
----
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Архетипы форм
 
@@ -251,7 +242,3 @@ allowed-tools: []
   ]
 }
 ```
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

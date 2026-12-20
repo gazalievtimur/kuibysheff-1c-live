@@ -1,16 +1,12 @@
-﻿---
-name: cfe-diff
-description: Анализ расширения конфигурации 1С (CFE) — состав, заимствованные объекты, перехватчики, проверка переноса. Используй когда нужно понять что содержит расширение или проверить перенесены ли вставки в конфигурацию
-argument-hint: -ExtensionPath <path> -ConfigPath <path> [-Mode A|B]
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
----
-
 # /cfe-diff — Анализ расширения конфигурации
 
-Анализирует расширение в двух режимах: обзор изменений (Mode A) или проверка переноса (Mode B).
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/cfe-diff.py`. Copy the file you need to `out/tools/`.
+
+Анализ расширения конфигурации 1С (CFE) — состав, заимствованные объекты, перехватчики, проверка переноса. Используй когда нужно понять что содержит расширение или проверить перенесены ли вставки в конфигурацию
 
 ## Параметры
 
@@ -23,7 +19,7 @@ allowed-tools:
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/cfe-diff.ps1 -ExtensionPath src -ConfigPath C:\cfsrc\erp -Mode A
+python out/tools/cfe-diff.py -ExtensionPath src -ConfigPath C:\cfsrc\erp -Mode A
 ```
 
 ## Mode A — обзор расширения
@@ -55,9 +51,3 @@ powershell.exe -NoProfile -File scripts/cfe-diff.ps1 -ExtensionPath src -ConfigP
 # Проверка переноса — все ли #Вставка перенесены
 ... -ExtensionPath src -ConfigPath C:\cfsrc\erp -Mode B
 ```
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-implementer\cfe-diff\scripts\cfe-diff.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

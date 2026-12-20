@@ -16,7 +16,7 @@
 - Do not call `sntx_sem`, `code-index.search`, or `code-index.get_file`. Do not walk the configuration tree by hand. Register fields and the form come from profile skills `meta-info` and `form-info`: `profile.read_skill`, then `home.run` program `python`. A conf_doc object card does not list register dimensions.
 - `architecture.md` is a **draft** (artifact kind + objects + boundaries). Do not finalize query/manager API, RLS technique, or coding standards — that is **1c-architect**.
 - In `tasks.md` data steps: name the source object, not the BSL access API.
-- Pipeline after this agent: **1c-architect**, then coder, then vanessa, then **architect code-review** (+ coder fix if Must). See `PIPELINE.md`.
+- Pipeline after this agent: **1c-architect**, then coder, then vanessa, then **1c-reviewer** (+ coder fix if Must). See `PIPELINE.md`.
 
 # Required deliverables
 

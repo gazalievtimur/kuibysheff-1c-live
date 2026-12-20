@@ -15,7 +15,7 @@ APP = Path(os.environ.get("REPO_ROOT", "/app"))
 SETTINGS_PATH = DATA / "settings.json"
 REGISTRY_PATH = DATA / "configs" / "registry.json"
 
-AGENTS = ("1c-analyst", "1c-architect", "1c-yaxunit", "1c-coder", "1c-vanessa")
+AGENTS = ("1c-analyst", "1c-architect", "1c-reviewer", "1c-yaxunit", "1c-coder", "1c-vanessa")
 
 
 def embeddings_api_key() -> str:

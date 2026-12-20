@@ -1,16 +1,12 @@
-﻿---
-name: cfe-validate
-description: Валидация расширения конфигурации 1С (CFE). Используй после создания или модификации расширения для проверки корректности
-argument-hint: <ExtensionPath> [-Detailed] [-MaxErrors 30]
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
----
-
 # /cfe-validate — валидация расширения конфигурации (CFE)
 
-Проверяет структурную корректность расширения: XML-формат, свойства, состав, заимствованные объекты. Аналог `/cf-validate`, но для расширений.
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/cfe-validate.py`. Copy the file you need to `out/tools/`.
+
+Валидация расширения конфигурации 1С (CFE). Используй после создания или модификации расширения для проверки корректности
 
 ## Параметры
 
@@ -24,12 +20,6 @@ allowed-tools:
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/cfe-validate.ps1 -ExtensionPath "src"
-powershell.exe -NoProfile -File scripts/cfe-validate.ps1 -ExtensionPath "src/Configuration.xml"
+python out/tools/cfe-validate.py -ExtensionPath "src"
+python out/tools/cfe-validate.py -ExtensionPath "src/Configuration.xml"
 ```
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-implementer\cfe-validate\scripts\cfe-validate.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

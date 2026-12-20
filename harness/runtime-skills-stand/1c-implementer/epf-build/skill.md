@@ -1,15 +1,12 @@
-﻿---
-name: epf-build
-description: Собрать внешнюю обработку 1С (EPF/ERF) из XML-исходников. Используй когда пользователь просит собрать, скомпилировать обработку или получить EPF/ERF файл из исходников
-argument-hint: <ProcessorName>
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
-  - Grep
----
-
 # /epf-build — Сборка обработки
+
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/epf-build.py`, `scripts/stub-db-create.py`. Copy the file you need to `out/tools/`.
+
+Собрать внешнюю обработку 1С (EPF/ERF) из XML-исходников. Используй когда пользователь просит собрать, скомпилировать обработку или получить EPF/ERF файл из исходников
 
 ## Usage
 
@@ -40,7 +37,7 @@ allowed-tools:
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/epf-build.ps1 <параметры>
+python out/tools/epf-build.py <параметры>
 ```
 
 ### Параметры скрипта
@@ -62,15 +59,8 @@ powershell.exe -NoProfile -File scripts/epf-build.ps1 <параметры>
 
 ```powershell
 # Сборка обработки (файловая база)
-powershell.exe -NoProfile -File scripts/epf-build.ps1 -InfoBasePath "C:\Bases\MyDB" -SourceFile "src/МояОбработка.xml" -OutputFile "build/МояОбработка.epf"
+python out/tools/epf-build.py -InfoBasePath "C:\Bases\MyDB" -SourceFile "src/МояОбработка.xml" -OutputFile "build/МояОбработка.epf"
 
 # Серверная база
-powershell.exe -NoProfile -File scripts/epf-build.ps1 -InfoBaseServer "srv01" -InfoBaseRef "MyDB" -UserName "Admin" -Password "secret" -SourceFile "src/МояОбработка.xml" -OutputFile "build/МояОбработка.epf"
+python out/tools/epf-build.py -InfoBaseServer "srv01" -InfoBaseRef "MyDB" -UserName "Admin" -Password "secret" -SourceFile "src/МояОбработка.xml" -OutputFile "build/МояОбработка.epf"
 ```
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-implementer\epf-build\scripts\epf-build.py`
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-implementer\epf-build\scripts\stub-db-create.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

@@ -9,7 +9,7 @@
 | vanessa-runner 2.6.1 | `~/.local/share/oscript/lib/vanessa-runner` |
 | vanessa-automation-single.epf | `~/.local/share/oscript/lib/vanessa-automation-single/` |
 | Project | `/home/aidev/vanessa-ut11` |
-| UT file IB | `/home/aidev/1c-bases/ut11` (user `Администратор`, без пароля) |
+| Test IB | `Srvr="localhost";Ref="ut11pg";` (Postgres), user `Администратор` |
 
 Pinned runner **2.6.1** (hub latest needs OneScript ≥2.2.1; GitHub latest is still 2.2.0).
 CLI is `vrunner run` (not `run enterprise` — that is Runner 3).

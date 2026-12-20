@@ -10,8 +10,10 @@ EPF="${EPF:-$HOME/.local/share/oscript/lib/vanessa-automation-single/vanessa-aut
 VAPARAMS="${VAPARAMS:-$ROOT/tools/VAParams.json}"
 EXITCODE="${EXITCODE:-$ROOT/build/va-exit.txt}"
 
+# Server IB on local cluster (Postgres ut11pg). Override with IBCONNECTION if needed.
+IBCONNECTION="${IBCONNECTION:-/Slocalhost\\ut11pg}"
 ARGS=(
-  --ibconnection "/F/home/aidev/1c-bases/ut11"
+  --ibconnection "$IBCONNECTION"
   --v8version "8.3.27.2342"
   --db-user "Администратор"
   --ordinaryapp 0

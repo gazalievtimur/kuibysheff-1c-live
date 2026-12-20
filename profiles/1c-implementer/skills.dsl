@@ -24,122 +24,122 @@ skill "bsl_lint" {
 }
 
 skill "cfe-validate" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "cfe-diff" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "cf-validate" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "form-validate" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "epf-validate" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "erf-validate" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "epf-build" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "erf-build" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "db-create" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "db-dump-cf" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "db-dump-xml" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "db-load-cf" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "db-load-git" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "db-load-xml" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "db-update" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "db-run" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "db-list" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "1c-platform-tools" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "1c-platform-tools-config" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "1c-platform-tools-configuration" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "1c-platform-tools-dependencies" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "1c-platform-tools-extensions" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "1c-platform-tools-external" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "1c-platform-tools-infobase" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
@@ -149,21 +149,21 @@ skill "1c-platform-tools-mcp" {
 }
 
 skill "1c-platform-tools-run" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "1c-platform-tools-setversion" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "1c-platform-tools-support" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "1c-platform-tools-test" {
-  policy: "Read this skill with profile.read_skill before packaging or checking the tree. Run its python script with home.run program python. Do not invent attributes."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent attributes."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }

@@ -14,7 +14,7 @@
 - Do not post documents inside the acceptance feature only to fill balances. Name existing data from agreements, or note that an init feature is required.
 - **Do not call SearXNG.** Steps only from `in/docs/`.
 - Write only under `out/` and `notes/`. Never modify product CF.
-- code-index: at most **2** calls per run, only when a UI name is missing from agreements. Pass `"repo":"cf"`. Do not repeat the same `find_symbol` / `get_form_handlers`. Do not call `code-index.search` or `code-index.get_file`.
+- If `in/vanessa-brief.md` exists, it is the execution order and code-index is not called. Otherwise code-index: at most **2** calls per run, only when a UI name is missing from agreements. Pass `"repo":"cf"`. Do not repeat the same `find_symbol` / `get_form_handlers`. Do not call `code-index.search` or `code-index.get_file`.
 - First `home.write` = gate `.feature` by iteration **8**. Report + manifest by **12**. Otherwise `blocked`, not more research.
 - Do not implement the feature under test. Features describe expected UI after CFE load.
 - Do not write YAxUnit BSL.

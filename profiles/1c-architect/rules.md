@@ -2,10 +2,15 @@
 
 - Remote job admin (status, log, dependency health, reindex of this job) goes through skill service-admin only. Do not call the admin URL yourself.
 - List `in` before any read. Read only names that list returned. Do not list `.`.
-- **Mode:** if `in/review-brief.md` exists → **code-review mode** (deliverable `out/architect-code-review.md`); else **design mode**.
-- Design mode: missing `in/agreements.md` → write `out/workflow-state.md` blocked, then `done=true`.
-- Design mode: one `home.write` per turn. Order: `agreements.md` → `architecture.md` → `tasks.md` → `manifest.json`.
-- Code-review mode: one `home.write` per turn. Order: `architect-code-review.md` → optional binding sync `architecture.md` → `manifest.json` (`stage: architect-code-review`). Missing agreements is OK if review-brief + code are present.
+- Design only. Code review of implemented BSL is **1c-reviewer**. Do not write `out/architect-code-review.md`.
+- Missing `in/agreements.md` → write `out/workflow-state.md` blocked, then `done=true`.
+- One `home.write` per turn. Order: `agreements.md` → `architecture.md` → `tasks.md` → `manifest.json`.
+- One successful `home.write` per deliverable path. After `out/agreements.md` returns ok, the next write is `out/architecture.md`. Do not rewrite a path that already has a successful write.
+- Exception: one rewrite of that path only after `home.read` of the same path in this run proves the file is empty or is an explicit stub (`TODO`, `…`, `<placeholder>`). Quote the first or last line (or the length) from that read in `thought`. No read → no rewrite.
+- Do not treat your own suspicion as evidence. Forbidden grounds for a rewrite: "previous write was a placeholder", "emitted placeholder", "rewrite with the real content", "by mistake", unless the `home.read` quote shows an empty file or an explicit stub.
+- If a deadline is missed, write the next required file. Do not polish the previous one.
+- Deadlines: `out/agreements.md` by iteration 8; `out/architecture.md` by iteration 12; `out/tasks.md` + `out/manifest.json` + `done=true` by iteration 16.
+- `out/agreements.md` is a copy of `in/agreements.md` plus one short block of tool-confirmed dims/resources. Do not rewrite the freeze from scratch and do not perfect it before `architecture.md`.
 - Set `done=true` in the same response as `manifest.json`.
 - Do not write under `out/src/`. Do not invent BSL modules as deliverables.
 - Do not invent metadata or form element names; confirm with tools or leave open for coder with an explicit open question.
@@ -19,8 +24,7 @@
 
 # Required deliverables
 
-- Design: `agreements.md`, `architecture.md` (with **Применённые стандарты** + **Реализация (binding)**), `tasks.md`, `manifest.json` (`apply_mode` `none`)
-- Code-review: `architect-code-review.md`, `manifest.json` (`apply_mode` `none`, `stage` `architect-code-review`)
+- `agreements.md`, `architecture.md` (with **Применённые стандарты** + **Реализация (binding)**), `tasks.md`, `manifest.json` (`apply_mode` `none`)
 
 # Binding checklist (apply what is relevant)
 

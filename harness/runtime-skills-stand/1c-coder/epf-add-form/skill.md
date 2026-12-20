@@ -1,19 +1,12 @@
-﻿---
-name: epf-add-form
-description: Добавить управляемую форму к внешней обработке 1С
-argument-hint: <ProcessorName> <FormName> [Synonym]
-allowed-tools:
-  - Bash
-  - Read
-  - Write
-  - Edit
-  - Glob
-  - Grep
----
-
 # /epf-add-form — Добавление формы
 
-Создаёт управляемую форму и регистрирует её в корневом XML обработки.
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/add-form.py`. Copy the file you need to `out/tools/`.
+
+Добавить управляемую форму к внешней обработке 1С
 
 ## Usage
 
@@ -32,7 +25,7 @@ allowed-tools:
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/add-form.ps1 -ProcessorName "<ProcessorName>" -FormName "<FormName>" [-Synonym "<Synonym>"] [-Main] [-SrcDir "<SrcDir>"]
+python out/tools/add-form.py -ProcessorName "<ProcessorName>" -FormName "<FormName>" [-Synonym "<Synonym>"] [-Main] [-SrcDir "<SrcDir>"]
 ```
 
 ## Что создаётся
@@ -58,9 +51,3 @@ powershell.exe -NoProfile -File scripts/add-form.ps1 -ProcessorName "<ProcessorN
 - AutoCommandBar с id=-1
 - Реквизит "Объект" с MainAttribute=true
 - BSL-модуль содержит 5 регионов: ОбработчикиСобытийФормы, ОбработчикиСобытийЭлементовФормы, ОбработчикиКомандФормы, ОбработчикиОповещений, СлужебныеПроцедурыИФункции
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-coder\epf-add-form\scripts\add-form.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

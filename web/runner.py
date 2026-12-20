@@ -404,6 +404,11 @@ def _provider_env() -> dict[str, str]:
         env[binding["api_key_env"]] = binding["api_key"] or ""
     # Shared fallback key env also carries the first agent's secret for older paths.
     env[first["api_key_env"]] = first["api_key"] or env.get(first["api_key_env"], "")
+    # Passed through so a portal job prices usage.cost in the operator's unit.
+    for name in ("KBSHFF_BILLING_CURRENCY", "KBSHFF_LIMIT_MAX_COST"):
+        value = os.environ.get(name, "").strip()
+        if value:
+            env[name] = value
     return env
 
 

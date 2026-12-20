@@ -34,6 +34,6 @@ skill "web_search" {
 }
 
 skill "service-admin" {
-  policy: "Optional remote admin of this job only. Read this skill with profile.read_skill. Run service_admin.py from in/service-admin.txt via home.run program python. Subcommands: status, log, health, reindex. Do not pass or print the token. Do not call any other admin URL."
+  policy: "Optional remote admin of this job only. Read this skill with profile.read_skill. Copy the script into out/tools/ with home.write from the skill companion or in/service-admin.txt. Run with home.run program python on a home-relative path. Subcommands: status, log, health, reindex. Do not pass or print the token. Do not call any other admin URL."
   allowed_tools: ["home.list", "home.read", "home.run"]
 }

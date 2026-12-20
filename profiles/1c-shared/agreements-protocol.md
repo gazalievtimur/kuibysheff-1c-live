@@ -5,7 +5,7 @@
 Контракт стадии:
 
 - `in/agreements-protocol.md` — этот файл
-- `in/agreements.json` — идентификаторы банка (`id` + `expect`)
+- `in/agreements.json` — идентификаторы этой задачи (`id` + `expect`). Каталог `harness/bank` — только тестовые фикстуры, не образец продакшена.
 - `in/agreements.md` — заморозка аналитика (обязательна со стадии yaxunit)
 - `in/expect.json` — то же `expect`, что в JSON
 

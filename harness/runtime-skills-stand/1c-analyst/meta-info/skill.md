@@ -1,16 +1,12 @@
-﻿---
-name: meta-info
-description: Анализ структуры объекта метаданных 1С из XML-выгрузки — реквизиты, табличные части, формы, движения, типы. Используй для изучения структуры объектов (вместо чтения XML-файлов напрямую) и как подготовительный шаг при написании запросов и кода, работающего с объектами
-argument-hint: <ObjectPath> [-Mode overview|brief|full] [-Name <элемент>]
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
----
-
 # /meta-info — Структура объекта метаданных 1С
 
-Читает XML объекта метаданных из выгрузки конфигурации 1С и выводит компактное описание структуры.
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/meta-info.py`. Copy the file you need to `out/tools/`.
+
+Анализ структуры объекта метаданных 1С из XML-выгрузки — реквизиты, табличные части, формы, движения, типы. Используй для изучения структуры объектов (вместо чтения XML-файлов напрямую) и как подготовительный шаг при написании запросов и кода, работающего с объектами
 
 ## Параметры и команда
 
@@ -23,7 +19,7 @@ allowed-tools:
 | `OutFile` | Записать результат в файл (UTF-8 BOM) |
 
 ```powershell
-powershell.exe -NoProfile -File scripts/meta-info.ps1 -ObjectPath "<путь>"
+python out/tools/meta-info.py -ObjectPath "<путь>"
 ```
 
 ## Три режима
@@ -85,9 +81,3 @@ powershell.exe -NoProfile -File scripts/meta-info.ps1 -ObjectPath "<путь>"
 # Определяемый тип
 ... -ObjectPath DefinedTypes/GLN/GLN.xml
 ```
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-analyst\meta-info\scripts\meta-info.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

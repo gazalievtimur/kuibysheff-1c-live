@@ -1,11 +1,8 @@
----
-name: 1c-platform-tools-infobase
-description: Операции с информационными базами 1С. Используй, когда пользователь просит создать пустую ИБ, обновить базу, выгрузить/загрузить в dt, запретить внешние ресурсы, инициализировать данные ИБ.
----
-
 # Информационные базы: команды расширения
 
-Выполняй операции с ИБ через команды расширения. **Выполняй команду сам** (Execute Command), не проси пользователя нажимать палитру.
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Когда вызывать
 
@@ -32,7 +29,3 @@ description: Операции с информационными базами 1С
 
 - Выполни `1c-platform-tools.infobase.createEmpty` — создание пустой ИБ (параметры из env.json).
 - Выполни `1c-platform-tools.infobase.updateInfobase` для обновления конфигурации в базе текущего проекта.
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

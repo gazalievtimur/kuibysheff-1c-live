@@ -1,18 +1,12 @@
-﻿---
-name: db-create
-description: Создание информационной базы 1С. Используй когда пользователь просит создать базу, новую ИБ, пустую базу
-argument-hint: <path|name>
-allowed-tools:
-  - Bash
-  - Read
-  - Write
-  - Glob
-  - AskUserQuestion
----
-
 # /db-create — Создание информационной базы
 
-Создаёт новую информационную базу 1С (файловую или серверную) и предлагает зарегистрировать в `.v8-project.json`.
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/db-create.py`. Copy the file you need to `out/tools/`.
+
+Создание информационной базы 1С. Используй когда пользователь просит создать базу, новую ИБ, пустую базу
 
 ## Usage
 
@@ -31,7 +25,7 @@ allowed-tools:
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/db-create.ps1 <параметры>
+python out/tools/db-create.py <параметры>
 ```
 
 ### Параметры скрипта
@@ -65,20 +59,14 @@ powershell.exe -NoProfile -File scripts/db-create.ps1 <параметры>
 
 ```powershell
 # Создать файловую базу
-powershell.exe -NoProfile -File scripts/db-create.ps1 -InfoBasePath "C:\Bases\NewDB"
+python out/tools/db-create.py -InfoBasePath "C:\Bases\NewDB"
 
 # Создать серверную базу
-powershell.exe -NoProfile -File scripts/db-create.ps1 -InfoBaseServer "srv01" -InfoBaseRef "MyApp_Test"
+python out/tools/db-create.py -InfoBaseServer "srv01" -InfoBaseRef "MyApp_Test"
 
 # Создать из шаблона CF
-powershell.exe -NoProfile -File scripts/db-create.ps1 -InfoBasePath "C:\Bases\NewDB" -UseTemplate "C:\Templates\config.cf"
+python out/tools/db-create.py -InfoBasePath "C:\Bases\NewDB" -UseTemplate "C:\Templates\config.cf"
 
 # Создать и добавить в список баз
-powershell.exe -NoProfile -File scripts/db-create.ps1 -InfoBasePath "C:\Bases\NewDB" -AddToList -ListName "Новая база"
+python out/tools/db-create.py -InfoBasePath "C:\Bases\NewDB" -AddToList -ListName "Новая база"
 ```
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-implementer\db-create\scripts\db-create.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

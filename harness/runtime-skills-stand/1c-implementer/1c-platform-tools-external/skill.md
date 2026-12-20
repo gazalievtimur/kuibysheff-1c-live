@@ -1,11 +1,8 @@
----
-name: 1c-platform-tools-external
-description: Сборка и разборка внешних обработок и отчётов (EPF/ERF). Используй, когда пользователь просит собрать EPF/ERF, разобрать обработку или отчёт в исходники, удалить кэш внешних файлов.
----
-
 # Внешние обработки и отчёты: команды и MCP
 
-Выполняй сборку и разборку EPF и ERF через команды расширения или инструменты MCP. **Выполняй команду сам** (Execute Command или MCP), не проси пользователя нажимать палитру.
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Команды расширения
 
@@ -29,7 +26,3 @@ description: Сборка и разборка внешних обработок 
 
 - Собрать обработку: MCP `externalProcs_build` или команда `1c-platform-tools.externalProcessors.build` с projectPath корня проекта.
 - Разобрать отчёт в исходники: `externalReports_decompile` (MCP) или `1c-platform-tools.externalReports.decompile` (команда).
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

@@ -1,7 +1,5 @@
 # service-admin
 
-Удалённое администрирование только этой заявки. Четыре команды: `status`, `log`, `health`, `reindex`.
+## Kuibysheff
 
-Если в `in/service-admin.txt` одна строка, это абсолютный путь к `service_admin.py`. Запуск: `home.run`, program `python`, этот путь и один аргумент — команда.
-
-Токен в аргументы не передавать и не печатать. Любой другой URL админки не вызывать. `reindex` переиндексирует конфигурацию этой заявки; чужой `config_id` сервер не примет.
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.

@@ -1,11 +1,8 @@
----
-name: 1c-platform-tools-setversion
-description: Установка версии конфигурации. Используй, когда пользователь просит установить версию конфигурации, выставить версию, обновить ConfigDumpInfo или версию в метаданных.
----
-
 # Установить версию: команды и MCP
 
-Устанавливай версию конфигурации через команду расширения или MCP. **Выполняй команду сам** (Execute Command или MCP), не проси пользователя нажимать палитру.
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Команды расширения
 
@@ -25,7 +22,3 @@ description: Установка версии конфигурации. Испо�
 
 - Вызови MCP-инструмент setVersion с `projectPath` = корень проекта 1С.
 - Выполни команду `1c-platform-tools.setVersion.configuration` — откроется выбор версии для текущего проекта.
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

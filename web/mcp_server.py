@@ -259,7 +259,7 @@ def model_delete(model_id: str) -> dict[str, Any]:
 
 @mcp.tool(description=(
     "Назначить агентам модели. Ключи — id агентов (1c-analyst, 1c-architect, "
-    "1c-yaxunit, 1c-coder, 1c-vanessa), значения — id моделей из settings_get. "
+    "1c-reviewer, 1c-yaxunit, 1c-coder, 1c-vanessa), значения — id моделей из settings_get. "
     "Передавай только тех агентов, которых меняешь: остальные сохраняются. "
     "Пустая строка снимает выбор. Токен заявки получит отказ."
 ))

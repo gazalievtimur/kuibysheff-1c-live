@@ -65,7 +65,7 @@ access:
   filesystem:
     home:
       read: ["."]
-      write: ["out/", "notes/", "coder_memory.md"]
+      write: ["out/", "notes/"]
     workspace:
       root: "../../../src/cf"
       read: ["."]

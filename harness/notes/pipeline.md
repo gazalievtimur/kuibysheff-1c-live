@@ -15,7 +15,7 @@ task_brief  →  1c-analyst   →  out/{prd,tasks,cfe-scope,architecture,…}
                    ↓
          СборкаАртефакта.os →  artifact/result.cfe
                    ↓
-              1c-architect  →  code-review (in/review-brief.md)
+              1c-reviewer   →  code-review (in/review-brief.md)
                    ↓
               [Must] coder  →  post-review fix → повторная сборка
 ```
@@ -36,6 +36,10 @@ task_brief  →  1c-analyst   →  out/{prd,tasks,cfe-scope,architecture,…}
 | review | `review-brief.md` + `architecture.md` + `Module.bsl` |
 | implementer | только epf/erf: план + `coder/` |
 
+## Банк и прод
+
+`harness/bank` — тестовые фикстуры eval. Прод-задачи другие. Ветки по `id` задачи и зашитые директивы в приёмку не добавлять: иглы читаются из `expect` пришедшей задачи.
+
 CF для всех стадий одна и та же копия `runs/<id>/<task>/cf/` (workspace MCP).
 Писать в CF агентам нельзя; скоринг падает, если дерево изменилось
 (игнор `.code-index/`).
@@ -52,10 +56,10 @@ CF для всех стадий одна и та же копия `runs/<id>/<tas
 1. Цикл стадии завершился (`agent_stop=goal_reached` = `done=true`). Это **не** pass.
    `error` / `limit_reached` — стадия не дописана. См. [goal_reached.md](goal_reached.md).
 2. CF fingerprint не изменился
-3. analyst: `agreements.md` + `plan_files` + `plan_contains`, `apply_mode=none`
-4. yaxunit: `test-report.md`, BSL с `ЮТТесты`/`ЮТест`, `test_contains` / procedure, `apply_mode=none`
+3. analyst: файлы `plan_files` и `agreements.md`, `apply_mode=none`
+4. yaxunit: `test-report.md` и хотя бы один BSL, `apply_mode=none`
 5. architect: `architecture.md`, `apply_mode=none`
-6. coder: непустой `out/src` (для CFE — `Configuration.xml`), needles, `code-report.md`, `apply_mode=none`
+6. coder: непустой `out/src` (для CFE — `Configuration.xml`), `code-report.md`, `apply_mode=none`
 7. review: `architect-code-review.md` (после сборки)
 
 Дыры («нет файла») не обязаны валить job: стадия пишет `out/handoff.json` на предыдущую, либо скоринг сам делает handoff (`in/handoff.md`) и ретраит цель.

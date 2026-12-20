@@ -1,15 +1,10 @@
-﻿---
-name: erf-build
-description: Собрать внешний отчёт 1С (ERF) из XML-исходников. Используй когда пользователь просит собрать, скомпилировать отчёт или получить ERF файл из исходников
-argument-hint: <ReportName>
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
-  - Grep
----
-
 # /erf-build — Сборка отчёта
+
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
+
+Собрать внешний отчёт 1С (ERF) из XML-исходников. Используй когда пользователь просит собрать, скомпилировать отчёт или получить ERF файл из исходников
 
 ## Usage
 
@@ -42,7 +37,7 @@ allowed-tools:
 Используй общий скрипт из epf-build:
 
 ```powershell
-powershell.exe -NoProfile -File scripts/../epf-build/scripts/epf-build.ps1 <параметры>
+python out/tools/../epf-build/scripts/epf-build.py <параметры>
 ```
 
 ### Параметры скрипта
@@ -64,14 +59,8 @@ powershell.exe -NoProfile -File scripts/../epf-build/scripts/epf-build.ps1 <па
 
 ```powershell
 # Сборка отчёта (файловая база)
-powershell.exe -NoProfile -File scripts/../epf-build/scripts/epf-build.ps1 -InfoBasePath "C:\Bases\MyDB" -SourceFile "src/МойОтчёт.xml" -OutputFile "build/МойОтчёт.erf"
+python out/tools/../epf-build/scripts/epf-build.py -InfoBasePath "C:\Bases\MyDB" -SourceFile "src/МойОтчёт.xml" -OutputFile "build/МойОтчёт.erf"
 
 # Серверная база
-powershell.exe -NoProfile -File scripts/../epf-build/scripts/epf-build.ps1 -InfoBaseServer "srv01" -InfoBaseRef "MyDB" -UserName "Admin" -Password "secret" -SourceFile "src/МойОтчёт.xml" -OutputFile "build/МойОтчёт.erf"
+python out/tools/../epf-build/scripts/epf-build.py -InfoBaseServer "srv01" -InfoBaseRef "MyDB" -UserName "Admin" -Password "secret" -SourceFile "src/МойОтчёт.xml" -OutputFile "build/МойОтчёт.erf"
 ```
-
-## Запуск из профиля
-
-Общий скрипт с `epf-build`. Запускай через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-implementer\epf-build\scripts\epf-build.py`
-Аргументы бери из этого скила (выходной `.erf`). Результат пиши только под out/ дома задачи.

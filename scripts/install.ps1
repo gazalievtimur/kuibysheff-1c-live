@@ -1118,13 +1118,39 @@ function Resolve-JavaHome([hashtable]$EnvMap) {
 
 function Get-ConveyorAgents {
     return @(
-        @{ Id = "1c-analyst"; Skills = @("workspace", "platform_help", "conf_docs", "code_index", "local_research", "web_search") },
-        @{ Id = "1c-architect"; Skills = @("workspace", "platform_help", "code_index", "web_search") },
-        @{ Id = "1c-yaxunit"; Skills = @("workspace", "yaxunit_docs", "platform_help", "code_index", "bsl_lint", "local_research", "web_search") },
-        @{ Id = "1c-coder"; Skills = @("workspace", "platform_help", "code_index", "bsl_lint", "local_research") },
-        @{ Id = "1c-vanessa"; Skills = @("workspace", "code_index", "local_research", "web_search") },
-        @{ Id = "1c-implementer"; Skills = @("workspace", "platform_help", "code_index", "local_research", "bsl_lint") }
+        @{ Id = "1c-analyst"; Skills = @("workspace", "conf_docs", "conf-doc", "code_index", "web_search", "cf-info", "meta-info", "form-info", "service-admin") },
+        @{ Id = "1c-architect"; Skills = @("workspace", "code_index", "sntx_sem", "web_search", "meta-info", "form-info", "service-admin") },
+        @{ Id = "1c-reviewer"; Skills = @("workspace", "code_index", "sntx_sem", "form-info", "cfe-validate", "form-validate", "service-admin") },
+        @{ Id = "1c-yaxunit"; Skills = @("workspace", "yaxunit_docs", "platform_help", "code_index", "bsl_lint", "local_research", "web_search", "service-admin") },
+        @{ Id = "1c-coder"; Skills = @("workspace", "platform_help", "code_index", "bsl_lint", "cfe-init", "cfe-borrow", "form-edit", "form-validate", "cfe-validate", "service-admin") },
+        @{ Id = "1c-vanessa"; Skills = @("workspace", "vanessa_docs", "code_index", "local_research", "web_search", "service-admin") },
+        @{ Id = "1c-implementer"; Skills = @("workspace", "platform_help", "code_index", "cfe-validate", "db-create", "db-list", "bsl_lint") }
     )
+}
+
+function Seed-SkillPackages([string]$Staging, [string]$AgentId) {
+    $dslPath = Join-Path $Staging "skills.dsl"
+    $srcRoot = Join-Path $RepoRoot "harness\runtime-skills-stand\$AgentId"
+    if (-not (Test-Path -LiteralPath $srcRoot -PathType Container)) {
+        return
+    }
+    if (-not (Test-Path -LiteralPath $dslPath -PathType Leaf)) {
+        return
+    }
+    $dsl = Get-Content -LiteralPath $dslPath -Raw -Encoding utf8
+    $dest = Join-Path $Staging "skills"
+    New-Item -ItemType Directory -Force -Path $dest | Out-Null
+    Get-ChildItem -LiteralPath $srcRoot -Directory | ForEach-Object {
+        $name = $_.Name
+        if ($dsl -notmatch ("skill\s+`"" + [regex]::Escape($name) + "`"")) {
+            return
+        }
+        $body = Join-Path $_.FullName "skill.md"
+        if (-not (Test-Path -LiteralPath $body -PathType Leaf)) {
+            return
+        }
+        Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $dest $name) -Recurse -Force
+    }
 }
 
 function Invoke-KbshffProvider([string]$Kbshff, [string]$ProjectRoot, [string]$AgentId, [string[]]$ExpectedSkills, [string]$ProvBaseUrl, [string]$ProvModel, [string]$ProvKeyEnv, [string]$StepLabel = "") {
@@ -1148,6 +1174,7 @@ function Invoke-KbshffProvider([string]$Kbshff, [string]$ProjectRoot, [string]$A
         }
         Copy-Item -LiteralPath $src -Destination (Join-Path $staging $name) -Force
     }
+    Seed-SkillPackages $staging $AgentId
     Invoke-NativeProcess -FilePath $Kbshff -ArgumentList @("config", "--project-root", $ProjectRoot, "--agent", $AgentId, "import", "--from", $staging, "--force") -FailMessage "kbshff config import $AgentId failed"
     Invoke-NativeProcess -FilePath $Kbshff -ArgumentList @("config", "--project-root", $ProjectRoot, "--agent", $AgentId, "provider", "set", "--base-url", $ProvBaseUrl, "--model", $ProvModel, "--api-key-env", $ProvKeyEnv) -FailMessage "kbshff config provider set $AgentId failed"
     $listed = Invoke-NativeProcess -FilePath $Kbshff -ArgumentList @("config", "--project-root", $ProjectRoot, "--agent", $AgentId, "--format", "json", "skill", "list") -FailMessage "kbshff config skill list $AgentId failed" -CaptureOutput

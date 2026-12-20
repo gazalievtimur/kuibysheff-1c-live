@@ -1,13 +1,8 @@
----
-name: code-index
-description: MCP code-index — поиск по XML-выгрузке CF (УТ). Используй для handlers формы, структуры регистра, чтения фрагментов Module.bsl. Не сканируй Form.xml через python -c.
----
-
 # MCP: code-index
 
-Сервер подключён в профиле агента (`agent-config.yaml` → `code-index`). Это **не** Cursor MCP и не VS Code Platform Tools.
+## Kuibysheff
 
-Полный контракт: `code-index-contract.md` рядом с профилем `1c-coder` (и опционально `in/code-index-contract.md` задачи).
+This skill has no companion script. Use the MCP tools listed in `skills.dsl`. Do not invent VS Code or Cursor tool names. Do not run Bash or `powershell.exe`.
 
 ## Минимум
 
@@ -17,7 +12,3 @@ description: MCP code-index — поиск по XML-выгрузке CF (УТ). 
 4. Регистр → `get_object_structure` с `full_name`.
 5. Не вызывать `search` / `get_file`.
 6. Пустой `forms: []` / `isError` — ошибка, не успех.
-
-## Запуск из профиля
-
-Скрипта нет — только MCP-инструменты `code-index.*`.

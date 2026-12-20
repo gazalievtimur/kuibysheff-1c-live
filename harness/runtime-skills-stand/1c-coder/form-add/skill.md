@@ -1,19 +1,12 @@
-﻿---
-name: form-add
-description: Добавить управляемую форму к объекту конфигурации 1С
-argument-hint: <ObjectPath> <FormName> [Purpose] [--set-default]
-allowed-tools:
-  - Bash
-  - Read
-  - Write
-  - Edit
-  - Glob
-  - Grep
----
-
 # /form-add — Добавление формы к объекту конфигурации
 
-Создаёт управляемую форму (metadata XML + Form.xml + Module.bsl) и регистрирует её в корневом XML объекта конфигурации (Document, Catalog, InformationRegister и др.).
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/form-add.py`. Copy the file you need to `out/tools/`.
+
+Добавить управляемую форму к объекту конфигурации 1С
 
 ## Usage
 
@@ -32,7 +25,7 @@ allowed-tools:
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/form-add.ps1 -ObjectPath "<ObjectPath>" -FormName "<FormName>" [-Purpose "<Purpose>"] [-Synonym "<Synonym>"] [-SetDefault]
+python out/tools/form-add.py -ObjectPath "<ObjectPath>" -FormName "<FormName>" [-Purpose "<Purpose>"] [-Synonym "<Synonym>"] [-SetDefault]
 ```
 
 ## Purpose — назначение формы
@@ -69,9 +62,3 @@ powershell.exe -NoProfile -File scripts/form-add.ps1 -ObjectPath "<ObjectPath>" 
 2. `/form-compile` или `/form-edit` — наполнить Form.xml элементами
 3. `/form-validate` — проверить корректность
 4. `/form-info` — проанализировать результат
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-coder\form-add\scripts\form-add.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

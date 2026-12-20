@@ -1,11 +1,8 @@
----
-name: 1c-platform-tools-extensions
-description: Загрузка и выгрузка расширений конфигурации 1С. Используй, когда пользователь просит загрузить расширение из исходников, выгрузить в cfe, собрать или разобрать cfe, загрузить из objlist.
----
-
 # Расширения: команды и MCP
 
-Выполняй операции с расширениями через команды расширения или инструменты MCP. **Выполняй команду сам** (Execute Command или MCP), не проси пользователя нажимать палитру.
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Команды расширения
 
@@ -31,7 +28,3 @@ description: Загрузка и выгрузка расширений конф�
 
 - Загрузить расширение из исходников: MCP `extensions_loadFromSrc` или команда `1c-platform-tools.extensions.loadFromSrc` с projectPath.
 - Выгрузить в cfe: `extensions_dumpToCfe` (MCP) или `1c-platform-tools.extensions.dumpToCfe` (команда).
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

@@ -32,7 +32,7 @@ chmod +x scripts/install.sh
 1. Спрашивает общий `base_url`, имя/значение ключа и **отдельную модель** для каждого агента конвейера (пояснения; ключ не в argv).
 2. Ставит MCP-инструменты и при необходимости `kbshff` / OneScript (OVM) в `tools/` (progress bar на загрузках) или переиспользует уже заданные пути / соседние clone. Штатный BSL LS (Node + JAR) ставится только если доступны Node/npm (иначе пропуск).
 3. Пишет `.env` (секреты и абсолютные пути).
-4. Для профилей (`1c-analyst`, `1c-architect`, `1c-yaxunit`, `1c-coder`, `1c-vanessa`): `init`, `config import` (`master_prompt.md` + **`skills.dsl`** + `rules.md`), `provider set` со своей моделью, проверка `skill list` и `check`. Профили пишутся в `.kuibysheff/` корня репозитория.
+4. Для профилей (`1c-analyst`, `1c-architect`, `1c-reviewer`, `1c-yaxunit`, `1c-coder`, `1c-vanessa`): `init`, `config import` (`master_prompt.md` + **`skills.dsl`** + `rules.md`), `provider set` со своей моделью, проверка `skill list` и `check`. Профили пишутся в `.kuibysheff/` корня репозитория.
 5. Гоняет `oscript … harness/run.os --dry-run`. После этого конвейер готов: `.\harness\run.cmd` / `./harness/run.sh`.
 6. Проверяет исходники расширения диагностики журнала `harness/cfe/КБ_ДиагностикаЖурнала`. В информационную базу его нужно загрузить отдельно — требование стенда в [prerequisites.md](prerequisites.md).
 
@@ -59,7 +59,9 @@ kbshff run --project-root <DIR> --agent <ID> --home homes/<task>/<stage> --promp
 
 Ручной мастер provider/limits: `kbshff init <id> --project-root <DIR> --interactive`.
 
-Идентификаторы профилей: `1c-analyst`, `1c-architect`, `1c-yaxunit`, `1c-coder`, `1c-vanessa`. Install импортирует скилы всех. Для ручного import копируйте в staging **`master_prompt.md`**, **`skills.dsl`**, **`rules.md`** из `profiles/<id>/` (так делает харнес; отсутствие любого файла — ошибка). Не импортируйте `agent-config.example.yaml` целиком: там заглушки `REQUIRED_*` для MCP.
+Идентификаторы профилей: `1c-analyst`, `1c-architect`, `1c-reviewer`, `1c-yaxunit`, `1c-coder`, `1c-vanessa`. Install импортирует скилы всех. Для ручного import копируйте в staging **`master_prompt.md`**, **`skills.dsl`**, **`rules.md`** из `profiles/<id>/` и пакеты `skills/<name>/` из `harness/runtime-skills-stand/<id>/` (так делает харнес; отсутствие любого из трёх текстов — ошибка). Не импортируйте `agent-config.example.yaml` целиком: там заглушки `REQUIRED_*` для MCP.
+
+Скилы 1С из [cc-1c-skills](https://github.com/Nikolay-Shirokov/cc-1c-skills) в агент **не кладутся как Cursor `SKILL.md`**. Адаптер контракта (copy-to-home, `skill.md`, Python): [kuibysheff-cc-1c-skills.md](kuibysheff-cc-1c-skills.md).
 
 Переменные `.env`, которые читает харнес:
 
@@ -67,7 +69,7 @@ kbshff run --project-root <DIR> --agent <ID> --home homes/<task>/<stage> --promp
 | --- | --- |
 | `KBSHFF_PROVIDER_BASE_URL` | общий `provider set --base-url` |
 | `KBSHFF_PROVIDER_BASE_URL_1C_ANALYST` (и `_YAXUNIT` / `_CODER` / …) | `base_url` конкретного агента (портал: разные провайдеры); иначе общий `KBSHFF_PROVIDER_BASE_URL` |
-| `KBSHFF_PROVIDER_MODEL_1C_ANALYST` (и `_YAXUNIT` / `_CODER` / `_VANESSA` / …) | `--model` для соответствующего агента (coder stand: `deepseek/deepseek-v4.1-flash-1214`) |
+| `KBSHFF_PROVIDER_MODEL_1C_ANALYST` (и `_ARCHITECT` / `_REVIEWER` / `_YAXUNIT` / `_CODER` / `_VANESSA` / …) | `--model` для соответствующего агента (coder stand: `deepseek/deepseek-v4.1-flash-1214`) |
 | `KBSHFF_PROVIDER_THINKING_1C_CODER` / `KBSHFF_PROVIDER_EFFORT_1C_CODER` | У разработчика (DeepSeek): `true` / `high` |
 | `KBSHFF_PROVIDER_MODEL` | запасной `--model`, если per-agent не задан |
 | `KBSHFF_PROVIDER_API_KEY_ENV` | `--api-key-env` |
@@ -90,13 +92,14 @@ task_brief  →  1c-analyst   →  out/{agreements.md,prd,tasks,cfe-scope,archit
                    ↓
               1c-architect  →  binding
                    ↓
-              1c-yaxunit    →  out/tests + out/cfe-tests   (TDD, падают на baseline)
+              1c-yaxunit    →  out/tests + out/cfe-tests   (TDD, падают на baseline; UT/vanessa-only — пропуск)
                    ↓
               1c-coder      →  out/src                     (dump расширения)
                    ↓
          СборкаАртефакта.os →  .cfe (ibcmd / Designer)
                    ↓
-              1c-architect  →  code-review → [Must] coder fix
+              1c-vanessa    →  feature → accept / re-verify
+                   (1c-reviewer временно выключен, стадия review не запускается)
 ```
 
 Агент `1c-implementer` не используется: бинарь `.cfe` / `.epf` / `.erf` собирает оркестратор (`СборкаАртефакта.os`) из `coder/out/src`.
@@ -145,7 +148,11 @@ MCP общие правила:
 
 ### 1c-architect
 
-Цель: binding для кодера (`architecture.md`, уточнённые `tasks.md`). Режим код-ревью — если оркестратор положил `in/review-brief.md`. Не писать `out/src`, не собирать `.cfe`.
+Цель: binding для кодера (`architecture.md`, уточнённые `tasks.md`). Код-ревью делает `1c-reviewer`. Не писать `out/src`, не собирать `.cfe`.
+
+### 1c-reviewer
+
+Цель: вердикт по `in/Module.bsl` против binding. Вход: конкретный `in/review-brief.md`, `in/architecture.md`, `in/Module.bsl`, `in/standards.md`. Выход: `out/architect-code-review.md` и `manifest.json` (`stage: architect-code-review`). `code-index` — не больше двух вызовов. Не писать binding с нуля, не писать `out/src`.
 
 ### 1c-coder
 
@@ -162,8 +169,8 @@ MCP общие правила:
 Скопируйте [`harness/bank/cfe-qty-check-01.json`](../harness/bank/cfe-qty-check-01.json):
 
 - `id`, `title`, `brief` (литералы в backticks)
-- `stages` для CFE: `["analyst","architect","yaxunit","coder","review"]` (без implementer)
-- `expect`: `plan_files`, `plan_contains`, `test_contains`, `src_contains`, `cfe_objects`, `cfe_contains_any`, `yaxunit.procedure` / `suite`
+- `stages` для CFE: `["analyst","architect","yaxunit","coder"]` (без implementer; `review` харнес всё равно пропускает)
+- `expect`: `plan_files`, при необходимости `yaxunit.procedure` / `vanessa.scenario`. Харнес не ищет подстроки в исходниках и фичах: поведение проверяет функциональный тест.
 
 Имя gate-процедуры в `brief`, `expect.yaxunit.procedure` и будущем `agreements.md` должно совпадать посимвольно.
 

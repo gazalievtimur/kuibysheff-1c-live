@@ -1,19 +1,8 @@
----
-name: epf-bsp-add-command
-description: Добавить команду в дополнительную обработку БСП
-argument-hint: <ProcessorName> <Идентификатор> [ТипКоманды] [Представление]
-allowed-tools:
-  - Read
-  - Edit
-  - Glob
-  - Grep
----
-
 # /epf-bsp-add-command — Добавление команды БСП
 
-Добавляет команду в существующую функцию `СведенияОВнешнейОбработке()` и генерирует соответствующий обработчик.
+## Kuibysheff
 
-Предварительно обработка должна быть инициализирована через `/epf-bsp-init`.
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Usage
 
@@ -194,7 +183,3 @@ allowed-tools:
 ```
 
 И в существующую процедуру `ВыполнитьКоманду` добавится блок обработки.
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.
