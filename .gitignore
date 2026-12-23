@@ -10,6 +10,7 @@ oscript_modules/
 **/.code-index/
 
 harness/notes/runs/
+harness/vendor/
 live-run.log
 
 # Local kbshff protected store after scripts/install (skills + provider)

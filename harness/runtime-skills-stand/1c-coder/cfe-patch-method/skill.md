@@ -1,16 +1,12 @@
-﻿---
-name: cfe-patch-method
-description: Генерация перехватчика метода в расширении 1С (CFE). Используй когда нужно перехватить метод заимствованного объекта — вставить код до, после или вместо оригинального
-argument-hint: -ExtensionPath <path> -ModulePath "Catalog.X.ObjectModule" -MethodName "ПриЗаписи" -InterceptorType Before
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
----
-
 # /cfe-patch-method — Генерация перехватчика метода
 
-Генерирует `.bsl` файл с декоратором перехвата для заимствованного объекта расширения. Создаёт файл или дописывает в существующий.
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/cfe-patch-method.py`. Copy the file you need to `out/tools/`.
+
+Генерация перехватчика метода в расширении 1С (CFE). Используй когда нужно перехватить метод заимствованного объекта — вставить код до, после или вместо оригинального
 
 ## Предусловие
 
@@ -51,7 +47,7 @@ allowed-tools:
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/cfe-patch-method.ps1 -ExtensionPath src -ModulePath "Catalog.Контрагенты.ObjectModule" -MethodName "ПриЗаписи" -InterceptorType Before
+python out/tools/cfe-patch-method.py -ExtensionPath src -ModulePath "Catalog.Контрагенты.ObjectModule" -MethodName "ПриЗаписи" -InterceptorType Before
 ```
 
 ## Примеры
@@ -76,9 +72,3 @@ powershell.exe -NoProfile -File scripts/cfe-patch-method.ps1 -ExtensionPath src 
 	// TODO: код перед вызовом оригинального метода
 КонецПроцедуры
 ```
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-coder\cfe-patch-method\scripts\cfe-patch-method.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

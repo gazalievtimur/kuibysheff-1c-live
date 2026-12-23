@@ -1,11 +1,8 @@
----
-name: 1c-platform-tools-dependencies
-description: Зависимости и структура проекта 1С. Используй, когда пользователь просит установить зависимости, инициализировать проект, установить OneScript или opm, настроить packagedef или структуру проекта.
----
-
 # Зависимости и проект: команды и MCP
 
-Выполняй инициализацию проекта, установку OneScript и зависимостей через команды расширения или инструменты MCP. **Выполняй команду сам** (Execute Command или MCP), не проси пользователя нажимать палитру.
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Команды расширения
 
@@ -26,7 +23,3 @@ description: Зависимости и структура проекта 1С. И
 ## Правило
 
 При настройке окружения или установке зависимостей вызывай команду расширения или MCP (deps_install, deps_installOscript). Не переходи в терминал по привычке, пока не убедился, что MCP недоступен.
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

@@ -134,8 +134,8 @@ export JAVA_HOME=/path/to/jdk-17+
 
 1. Цикл завершён (`agent_stop=goal_reached` = модель `done=true`; **не** «задача сдана»). `error` / `limit_reached` валят стадию как незавершённую.
 2. Fingerprint выгрузки CF не изменился (игнор кэшей `.code-index/` от `bsl-indexer`)
-3. Analyst: `out/agreements.md` (литералы из expect) + файлы плана + `plan_contains`
-4. YAxUnit: `out/test-report.md` + BSL (`ЮТТесты` / `ЮТест`) + `test_contains` / имя процедуры + `apply_mode=none`
+3. Analyst: `out/agreements.md` и файлы плана
+4. YAxUnit: `out/test-report.md` + BSL + `apply_mode=none`. Поведение — прогон тестов, не поиск строк
 5. Coder: `out/src` + needles + `code-report.md`
 6. Implementer: `out/cfe` + проверки объектов/needles + `apply_mode=copy_out`
 

@@ -1,11 +1,8 @@
----
-name: 1c-platform-tools-run
-description: Запуск Конфигуратора и Предприятия 1С. Используй, когда пользователь просит запустить Конфигуратор, Предприятие, открыть 1С, запустить конфигуратор 1С.
----
-
 # Запуск 1С: Конфигуратор и Предприятие
 
-Запускай Конфигуратор или Предприятие через **MCP** (сервер 1C: Platform Tools MCP) или команды расширения. Выполняй вызов сам, не проси пользователя открывать палитру.
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Когда вызывать
 
@@ -46,7 +43,3 @@ description: Запуск Конфигуратора и Предприятия 1
 - **Команда:** выполни `1c-platform-tools.run.designer` (projectPath берётся из текущего открытого проекта в расширении).
 
 Настройки подключения к ИБ и платформе заданы в `env.json` проекта; не запускай 1cv8 вручную.
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

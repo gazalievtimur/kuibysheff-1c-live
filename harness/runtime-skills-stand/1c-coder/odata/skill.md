@@ -1,9 +1,8 @@
----
-name: odata
-description: 1C odata
----
-
 # Odata
+
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Instructions
 
@@ -46,7 +45,3 @@ curl -u "АдминБИТ:АдминБИТ" -H "Accept: application/json" "http:
 | ЗаявкаНаОтпуск | %D0%97%D0%B0%D1%8F%D0%B2%D0%BA%D0%B0%D0%9D%D0%B0%D0%9E%D1%82%D0%BF%D1%83%D1%81%D0%BA |
 | Отпуск | %D0%9E%D1%82%D0%BF%D1%83%D1%81%D0%BA |
 | ОтпускБезСохраненияОплаты | %D0%9E%D1%82%D0%BF%D1%83%D1%81%D0%BA%D0%91%D0%B5%D0%B7%D0%A1%D0%BE%D1%85%D1%80%D0%B0%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%D0%9E%D0%BF%D0%BB%D0%B0%D1%82%D1%8B |
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

@@ -1,11 +1,8 @@
----
-name: 1cconfinfo
-description: 1c configuration skill
----
-
 # 1cconfinfo
 
-> **Kuibysheff analyst:** для подтверждения имён объектов/форм УТ используй MCP **`conf_doc`** (skill `conf-doc`), не этот документ. Здесь — общий справочник раскладки XML-выгрузки; имена из примеров ЗУП **не** копировать в agreements.
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Overview
 
@@ -335,7 +332,3 @@ ls Roles/
 - 1C:Enterprise Documentation: https://its.1c.ru/db/v8std
 - 1C:Enterprise Developer Guide: https://its.1c.ru/db/metod8dev
 - Configuration File Format: https://its.1c.ru/db/v838doc
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

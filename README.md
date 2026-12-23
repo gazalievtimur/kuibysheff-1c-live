@@ -73,7 +73,7 @@ Windows: не меняйте ExecutionPolicy машины. Запускайте 
 1. Проверяет хост-инструменты; при отсутствии `oscript` предлагает установить OneScript через OVM (`tools/ovm/ovm.exe`).
 2. Спрашивает провайдера (общий `base_url`/ключ + модель на каждого агента) и пишет `.env` (ключ и абсолютные пути к MCP; Windows-пути в кавычках для dotenvy).
 3. Ставит или находит `kbshff` (release → `tools/`), `bsl-indexer`, Python-venv `1c-sntx-sem`; при наличии Node/Java — JAR `bsl-language-server` и Node-мост `tools/bsl-ls-mcp` (иначе пропускает с предупреждением). Долгие загрузки — с progress bar (`curl`).
-4. Для профилей (`1c-analyst`, `1c-architect`, `1c-yaxunit`, `1c-coder`, `1c-vanessa`, `1c-implementer`): `kbshff init`, `config import` (`master_prompt.md` + `skills.dsl` + `rules.md`), `provider set` (своя модель), `skill list`, `check`. Профили — в `.kuibysheff/` корня репозитория.
+4. Для профилей (`1c-analyst`, `1c-architect`, `1c-reviewer`, `1c-yaxunit`, `1c-coder`, `1c-vanessa`, `1c-implementer`): `kbshff init`, `config import` (`master_prompt.md` + `skills.dsl` + `rules.md`), `provider set` (своя модель), `skill list`, `check`. Профили — в `.kuibysheff/` корня репозитория.
 5. Гоняет `oscript … harness/run.os --dry-run` (офлайн: банк, фикстура CF, без LLM).
 
 Скрипт **не** стартует daemon `bsl-indexer` и **не** поднимает SearXNG / `ibcmd`. Для live-eval демон должен быть запущен в том же `CODE_INDEX_HOME`, что в `.env` (каталог `bsl-indexer`): `bsl-indexer daemon run`. Если в окружении уже задан чужой `CODE_INDEX_HOME`, harness его не перебьёт из `.env`.

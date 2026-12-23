@@ -1,5 +1,5 @@
 skill "workspace" {
-  policy: "Read plan inputs. Write sources only under out/, including out/coder_memory.md. One home.write per turn: either out/coder_memory.md or one file under out/. Short reports use arguments.content. BSL and XML use body raw and a <<<FILE block after the JSON object. Do not write the home root or notes/. home.run program python executes skill scripts from the workspace skills directory (absolute path from skill text). Forbidden: python -c one-liners that scrape Form.xml/Configuration.xml — use form-info/form-validate. It may receive the granted CF dump path as a script argument. Do not git commit or push. Do not install packages."
+  policy: "Read plan inputs. Write sources only under out/, including out/coder_memory.md. One home.write per turn: either out/coder_memory.md or one file under out/. Short reports use arguments.content. BSL and XML use body raw and a <<<FILE block after the JSON object. Do not write the home root or notes/. Copy skill scripts into out/tools/ then home.run program python on a home-relative path. Do not run scripts from the skill folder. Forbidden: python -c one-liners that scrape Form.xml/Configuration.xml — use form-info/form-validate. Pass the granted CF dump path as a script argument. Do not git commit or push. Do not install packages."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
@@ -34,176 +34,176 @@ skill "bsl-language-server" {
 }
 
 skill "local_research" {
-  policy: "Use code-index for the configuration. Do not page metadata XML. Skill instructions come from profile.read_skill, and their python scripts run with home.run."
+  policy: "Use code-index for the configuration. Do not page metadata XML. Skill instructions come from profile.read_skill. Copy companion scripts into out/tools/ and run with home.run. Do not run scripts from the skill folder."
   allowed_tools: ["home.read", "home.run"]
 }
 
 skill "cf-edit" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "cf-init" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "cf-validate" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "cfe-borrow" {
-  policy: "Read this skill with profile.read_skill (name only, no scripts path) before any borrowed form XML. Run cfe-borrow.py with home.run program python and -ConfigPath from the contract. Do NOT pass -BorrowMainAttribute when only adding form attributes/tables (script strips xr:DataPath/ChoiceParameterLinks so Designer can load). Pass -BorrowMainAttribute only to add object attributes onto the form. The script clears the form module: read Module.bsl first and write it back afterwards. Then one form-edit for attributes/table and elementEvents together. After form-edit, cfe-borrow Catalog/Enum types printed by form-edit if not already adopted. Do not re-borrow the same form in a loop. done=true only when BaseForm+ObjectBelonging=Adopted AND agreed handlers exist in Form.xml Events and Module.bsl AND cfe-validate has 0 errors."
+  policy: "Read this skill with profile.read_skill then copy scripts/cfe-borrow.py to out/tools/. Run out/tools/cfe-borrow.py with home.run program python and -ConfigPath from the contract. Do NOT pass -BorrowMainAttribute when only adding form attributes/tables (script strips xr:DataPath/ChoiceParameterLinks so Designer can load). Pass -BorrowMainAttribute only to add object attributes onto the form. The script clears the form module: read Module.bsl first and write it back afterwards. Then one form-edit for attributes/table and elementEvents together. After form-edit, cfe-borrow Catalog/Enum types printed by form-edit if not already adopted. Do not re-borrow the same form in a loop. done=true only when BaseForm+ObjectBelonging=Adopted AND agreed handlers exist in Form.xml Events and Module.bsl AND cfe-validate has 0 errors."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "cfe-init" {
-  policy: "REQUIRED first CFE write. Read this skill with profile.read_skill. Run cfe-init.py with home.run program python, -OutputDir this home out/src, and -ConfigPath from in/code-index-contract.md (mandatory — copies dump format version from the CF). Write results only under out/."
+  policy: "REQUIRED first CFE write. Read this skill with profile.read_skill. Copy scripts/cfe-init.py to out/tools/. Run with home.run program python, -OutputDir this home out/src, and -ConfigPath from in/code-index-contract.md (mandatory — copies dump format version from the CF). Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "cfe-patch-method" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "cfe-diff" {
-  policy: "Optional after cfe-validate for kind=cfe: Mode A vs CF ConfigPath. Read this skill with profile.read_skill. Run its python script with home.run program python. Write results only under out/. Do not treat extra borrowed pictures/enums as a reason to rewrite the dump."
+  policy: "Optional after cfe-validate for kind=cfe: Mode A vs CF ConfigPath. Read this skill with profile.read_skill. Copy the companion .py into out/tools/. Run with home.run program python on a home-relative path. Write results only under out/. Do not treat extra borrowed pictures/enums as a reason to rewrite the dump."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "cfe-validate" {
-  policy: "REQUIRED for kind=cfe after out/src is complete and before code-report/done=true. Read this skill with profile.read_skill. Run cfe-validate.py with home.run program python on this home out/src. Write results only under out/. Do not skip for 1c-implementer."
+  policy: "REQUIRED for kind=cfe after out/src is complete and before code-report/done=true. Read this skill with profile.read_skill. Copy scripts/cfe-validate.py to out/tools/. Run with home.run program python on this home out/src. Write results only under out/. Do not skip for 1c-implementer."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "form-add" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "form-compile" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "form-edit" {
-  policy: "Read this skill with profile.read_skill (name only). Prefer the CFE ValueTable+OnActivateRow JSON example in the skill. into/after are top-level; table columns use children+labelField; wire existing CF lists via elementEvents+callType. Run form-edit.py via home.run with absolute script path. One corrected JSON retry max — no Form.xml python -c scrapers. Write JSON and results only under out/."
+  policy: "Read this skill with profile.read_skill then copy scripts/form-edit.py to out/tools/. Prefer the CFE ValueTable+OnActivateRow JSON example in the skill. into/after are top-level; table columns use children+labelField; wire existing CF lists via elementEvents+callType. Run out/tools/form-edit.py via home.run. One corrected JSON retry max — no Form.xml python -c scrapers. Write JSON and results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "form-info" {
-  policy: "Use form-info instead of reading or scraping Form.xml. profile.read_skill name only; home.run form-info.py with -FormPath under out/src. Confirm table placement and Events after form-edit."
+  policy: "Use form-info instead of reading or scraping Form.xml. profile.read_skill then copy scripts/form-info.py to out/tools/. home.run that home-relative path with -FormPath under out/src. Confirm table placement and Events after form-edit."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "form-patterns" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "form-remove" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "form-validate" {
-  policy: "REQUIRED for kind=cfe after form-edit/Module.bsl and before code-report/done=true. Read this skill with profile.read_skill. Run form-validate.py with home.run program python on each borrowed or edited Form.xml under out/src. Write results only under out/."
+  policy: "REQUIRED for kind=cfe after form-edit/Module.bsl and before code-report/done=true. Read this skill with profile.read_skill. Copy scripts/form-validate.py to out/tools/. Run with home.run program python on each borrowed or edited Form.xml under out/src. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "meta-compile" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "meta-edit" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "meta-info" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "help-add" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "interface-edit" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "interface-validate" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "epf-init" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "epf-add-form" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "epf-bsp-init" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "epf-bsp-add-command" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "epf-build" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "epf-dump" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "epf-validate" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "erf-init" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "erf-build" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "erf-dump" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "erf-validate" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "odata" {
-  policy: "Read this skill with profile.read_skill before writing the matching sources. Run its python script with home.run program python. Write results only under out/."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not run scripts from the skill folder. Write results only under out/."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
 skill "service-admin" {
-  policy: "Optional remote admin of this job only. Read this skill with profile.read_skill. Run service_admin.py from in/service-admin.txt via home.run program python. Subcommands: status, log, health, reindex. Do not pass or print the token. Do not call any other admin URL."
+  policy: "Optional remote admin of this job only. Read this skill with profile.read_skill. Copy the script into out/tools/ with home.write from the skill companion or in/service-admin.txt. Run with home.run program python on a home-relative path. Subcommands: status, log, health, reindex. Do not pass or print the token. Do not call any other admin URL."
   allowed_tools: ["home.list", "home.read", "home.run"]
 }

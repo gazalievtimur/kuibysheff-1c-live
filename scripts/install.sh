@@ -961,6 +961,23 @@ resolve_java_home() {
   read_default "Путь JAVA_HOME" "$detected"
 }
 
+seed_skill_packages() {
+  local staging="$1" agent="$2"
+  local src="$REPO_ROOT/harness/runtime-skills-stand/$agent"
+  local dsl="$staging/skills.dsl"
+  local dir name
+  [[ -d "$src" && -f "$dsl" ]] || return 0
+  mkdir -p "$staging/skills"
+  for dir in "$src"/*/; do
+    [[ -d "$dir" ]] || continue
+    name="$(basename "$dir")"
+    [[ -f "$dir/skill.md" ]] || continue
+    grep -Eq "skill[[:space:]]+\"${name}\"" "$dsl" || continue
+    rm -rf "$staging/skills/$name"
+    cp -a "$dir" "$staging/skills/$name"
+  done
+}
+
 apply_provider() {
   local kbshff="$1" project="$2" agent="$3" base="$4" model="$5" keyenv="$6" label="$7"
   shift 7
@@ -980,6 +997,7 @@ apply_provider() {
     fi
     cp "$settings/$name" "$staging/$name"
   done
+  seed_skill_packages "$staging" "$agent"
   "$kbshff" config --project-root "$project" --agent "$agent" import --from "$staging" --force
   "$kbshff" config --project-root "$project" --agent "$agent" provider set \
     --base-url "$base" --model "$model" --api-key-env "$keyenv"
@@ -998,13 +1016,14 @@ install_conveyor_profiles() {
   local kbshff="$1" project="$2" base="$3" keyenv="$4"
   step "Conveyor profiles (all skills)"
   local agent i=0
-  local -a agents=(1c-analyst 1c-architect 1c-yaxunit 1c-coder 1c-vanessa 1c-implementer)
-  local -a skills_analyst=(workspace platform_help conf_docs code_index local_research web_search)
-  local -a skills_architect=(workspace platform_help code_index web_search)
-  local -a skills_yaxunit=(workspace yaxunit_docs platform_help code_index bsl_lint local_research web_search)
-  local -a skills_coder=(workspace platform_help code_index bsl_lint local_research)
-  local -a skills_vanessa=(workspace code_index local_research web_search)
-  local -a skills_impl=(workspace platform_help code_index local_research bsl_lint)
+  local -a agents=(1c-analyst 1c-architect 1c-reviewer 1c-yaxunit 1c-coder 1c-vanessa 1c-implementer)
+  local -a skills_analyst=(workspace conf_docs conf-doc code_index web_search cf-info meta-info form-info service-admin)
+  local -a skills_architect=(workspace code_index sntx_sem web_search meta-info form-info service-admin)
+  local -a skills_reviewer=(workspace code_index sntx_sem form-info cfe-validate form-validate service-admin)
+  local -a skills_yaxunit=(workspace yaxunit_docs platform_help code_index bsl_lint local_research web_search service-admin)
+  local -a skills_coder=(workspace platform_help code_index bsl_lint cfe-init cfe-borrow form-edit form-validate cfe-validate service-admin)
+  local -a skills_vanessa=(workspace vanessa_docs code_index local_research web_search service-admin)
+  local -a skills_impl=(workspace platform_help code_index cfe-validate db-create db-list bsl_lint)
   for agent in "${agents[@]}"; do
     i=$((i + 1))
     if step_done "profile:$agent"; then
@@ -1013,27 +1032,31 @@ install_conveyor_profiles() {
     fi
     case "$agent" in
       1c-analyst)
-        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/6]" \
+        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/7]" \
           "${skills_analyst[@]}"
         ;;
       1c-architect)
-        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/6]" \
+        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/7]" \
           "${skills_architect[@]}"
         ;;
+      1c-reviewer)
+        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/7]" \
+          "${skills_reviewer[@]}"
+        ;;
       1c-yaxunit)
-        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/6]" \
+        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/7]" \
           "${skills_yaxunit[@]}"
         ;;
       1c-coder)
-        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/6]" \
+        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/7]" \
           "${skills_coder[@]}"
         ;;
       1c-vanessa)
-        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/6]" \
+        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/7]" \
           "${skills_vanessa[@]}"
         ;;
       1c-implementer)
-        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/6]" \
+        apply_provider "$kbshff" "$project" "$agent" "$base" "${AGENT_MODELS[$agent]}" "$keyenv" "[$i/7]" \
           "${skills_impl[@]}"
         ;;
     esac
@@ -1112,7 +1135,7 @@ if step_done provider; then
     [[ -n "$MODEL" ]] || MODEL="$INSTALL_PROVIDER_MODEL"
     [[ -n "$MODEL" ]] || MODEL="gpt-4o"
     declare -A AGENT_MODELS=()
-    for agent in 1c-analyst 1c-architect 1c-yaxunit 1c-coder 1c-vanessa 1c-implementer; do
+    for agent in 1c-analyst 1c-architect 1c-reviewer 1c-yaxunit 1c-coder 1c-vanessa 1c-implementer; do
       env_name="$(agent_model_env_name "$agent")"
       chosen="$(env_or_file "$env_name" "$ENV_FILE")"
       if [[ -z "$chosen" && -v "INSTALL_PROVIDER_MODELS[$agent]" ]]; then
@@ -1136,7 +1159,7 @@ save_provider_progress() {
   local agent chosen
   # Bash 5.3 + set -u: empty assoc keys are unbound; guard before read/write.
   if declare -p AGENT_MODELS >/dev/null 2>&1; then
-    for agent in 1c-analyst 1c-architect 1c-yaxunit 1c-coder 1c-vanessa 1c-implementer; do
+    for agent in 1c-analyst 1c-architect 1c-reviewer 1c-yaxunit 1c-coder 1c-vanessa 1c-implementer; do
       if [[ -v "AGENT_MODELS[$agent]" && -n "${AGENT_MODELS[$agent]}" ]]; then
         INSTALL_PROVIDER_MODELS["$agent"]="${AGENT_MODELS[$agent]}"
       fi
@@ -1259,7 +1282,7 @@ if [[ "$PROVIDER_FROM_CHECKPOINT" -eq 0 ]]; then
   hint ""
   hint "model — id модели у провайдера. Один эндпоинт, но модель можно выбрать разной для каждой стадии."
   hint "Плейсхолдер формата: gpt-4o (Enter — принять значение в скобках)."
-  for agent in 1c-analyst 1c-architect 1c-yaxunit 1c-coder 1c-vanessa 1c-implementer; do
+  for agent in 1c-analyst 1c-architect 1c-reviewer 1c-yaxunit 1c-coder 1c-vanessa 1c-implementer; do
     env_name="$(agent_model_env_name "$agent")"
     chosen=""
     if [[ -v "CLI_MODELS[$agent]" ]]; then

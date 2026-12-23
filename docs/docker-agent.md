@@ -60,7 +60,7 @@ curl -fsS -u "$WEB_USER:$WEB_PASSWORD" -o /dev/null -w "searx %{http_code}\n" "h
 ## Первый запуск задачи через портал
 
 1. Открыть `http://127.0.0.1:8080/admin/login` (логин `WEB_USER` / `WEB_PASSWORD`). Клиентский вход — `/login` с токеном из `/admin/tokens`.
-2. **Настройки.** `base_url` OpenAI-compatible API, ключ и модель для стадий (`1c-analyst`, `1c-architect`, `1c-yaxunit`, `1c-coder`, `1c-vanessa`). Кнопка «Проверить /models».
+2. **Настройки.** `base_url` OpenAI-compatible API, ключ и модель для стадий (`1c-analyst`, `1c-architect`, `1c-reviewer`, `1c-yaxunit`, `1c-coder`, `1c-vanessa`). Кнопка «Проверить /models».
 3. Там же **Эмбеддинги**: `base_url`, ключ, модель (по умолчанию `text-embedding-3-small`). «Проверить /embeddings». Сохранение перезаписывает `/data/sntx-sem/config.yaml` и `/data/conf-doc/config.yaml` и перезапускает оба сервиса. У conf-doc ключ лежит в `config.yaml` на томе `/data`. У sntx-sem ключ читается из `EMBEDDINGS_API_KEY`.
 4. **Конфигурации.** Учебный «Склад» индексируется сам. Своя XML-выгрузка — zip с `Configuration.xml`. Портал регистрирует путь в code-index и индексирует conf-doc. Пока ключа эмбеддингов нет, индексируются только метаданные.
 5. **Заявка** (клиентский вход). Конфигурация, заголовок, текст брифа. «Веб-поиск» включает SearXNG на analyst и yaxunit. Одновременно выполняется один прогон, остальные ждут в очереди.

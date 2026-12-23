@@ -1,17 +1,8 @@
----
-name: db-list
-description: Управление реестром баз данных 1С (.v8-project.json). Используй когда пользователь говорит про базы данных, список баз, "добавь базу", "какие базы есть"
-argument-hint: "[add|remove|show]"
-allowed-tools:
-  - Read
-  - Write
-  - Glob
-  - AskUserQuestion
----
-
 # /db-list — Управление реестром баз данных
 
-Управляет файлом `.v8-project.json` — реестром информационных баз проекта. Файл хранит параметры подключения, алиасы, привязку к веткам Git.
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Usage
 
@@ -156,7 +147,3 @@ test    Тестовая      server   srv01/MyApp_Test
 ```
 
 > **Важно**: между `/N` и именем пробела нет. Между `/P` и паролем пробела нет. Если пароль пустой — опусти `/P` целиком.
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

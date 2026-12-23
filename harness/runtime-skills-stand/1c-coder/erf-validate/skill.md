@@ -1,18 +1,10 @@
-﻿---
-name: erf-validate
-description: Валидация внешнего отчёта 1С (ERF). Используй после создания или модификации отчёта для проверки корректности
-argument-hint: <ObjectPath> [-Detailed] [-MaxErrors 30]
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
----
-
 # /erf-validate — валидация внешнего отчёта (ERF)
 
-Проверяет структурную корректность XML-исходников внешнего отчёта: корневую структуру, InternalInfo, свойства (включая MainDataCompositionSchema), ChildObjects, реквизиты, табличные части, уникальность имён, наличие файлов форм и макетов.
+## Kuibysheff
 
-Использует тот же скрипт, что и `/epf-validate` — автоопределение по типу элемента (ExternalReport).
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
+
+Валидация внешнего отчёта 1С (ERF). Используй после создания или модификации отчёта для проверки корректности
 
 ## Параметры
 
@@ -26,12 +18,6 @@ allowed-tools:
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/../epf-validate/scripts/epf-validate.ps1 -ObjectPath "src/МойОтчёт"
-powershell.exe -NoProfile -File scripts/../epf-validate/scripts/epf-validate.ps1 -ObjectPath "src/МойОтчёт/МойОтчёт.xml"
+python out/tools/../epf-validate/scripts/epf-validate.py -ObjectPath "src/МойОтчёт"
+python out/tools/../epf-validate/scripts/epf-validate.py -ObjectPath "src/МойОтчёт/МойОтчёт.xml"
 ```
-
-## Запуск из профиля
-
-Общий скрипт с `epf-validate`. Запускай через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-coder\epf-validate\scripts\epf-validate.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

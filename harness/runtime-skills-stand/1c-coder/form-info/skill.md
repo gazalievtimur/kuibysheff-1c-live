@@ -1,23 +1,17 @@
-﻿---
-name: form-info
-description: Анализ структуры управляемой формы 1С (Form.xml) — элементы, реквизиты, команды, события. Используй для понимания формы — при написании модуля формы, анализе обработчиков и элементов
-argument-hint: <FormPath>
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
----
-
 # /form-info — Компактная сводка формы
 
-Читает Form.xml и выводит дерево элементов, реквизиты с типами, команды, события. Заменяет чтение тысяч строк XML.
+## Kuibysheff
 
-**Обязателен** вместо `home.run` `python -c` / самописных парсеров Form.xml. После `form-edit` вызови один раз с `-Expand` на новую таблицу или группу, чтобы подтвердить элементы и Events.
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/form-info.py`. Copy the file you need to `out/tools/`.
+
+Анализ структуры управляемой формы 1С (Form.xml) — элементы, реквизиты, команды, события. Используй для понимания формы — при написании модуля формы, анализе обработчиков и элементов
 
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/form-info.ps1 -FormPath "<путь к Form.xml>"
+python out/tools/form-info.py -FormPath "<путь к Form.xml>"
 ```
 
 ## Параметры
@@ -30,9 +24,3 @@ powershell.exe -NoProfile -File scripts/form-info.ps1 -FormPath "<путь к Fo
 | Offset   | нет | Пропустить N строк (пагинация) |
 
 Вывод самодокументирован. `[Group:AH]`/`[Group:AV]` = AlwaysHorizontal/AlwaysVertical.
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-coder\form-info\scripts\form-info.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

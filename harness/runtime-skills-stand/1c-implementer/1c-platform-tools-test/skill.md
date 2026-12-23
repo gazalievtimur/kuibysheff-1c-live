@@ -1,11 +1,8 @@
----
-name: 1c-platform-tools-test
-description: Тестирование 1С. Используй, когда пользователь просит запустить тесты, XUnit, Vanessa, синтаксический контроль, построить Allure-отчёт.
----
-
 # Тестирование: команды и MCP
 
-Выполняй запуск тестов и отчётов через команды расширения или инструменты MCP. **Выполняй команду сам** (Execute Command или MCP), не проси пользователя нажимать палитру.
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Когда вызывать
 
@@ -36,7 +33,3 @@ description: Тестирование 1С. Используй, когда пол
 
 - Вызови MCP `test_vanessa` с `projectPath` = корень проекта 1С.
 - Выполни команду `1c-platform-tools.test.xunit` для запуска XUnit-тестов текущего проекта.
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

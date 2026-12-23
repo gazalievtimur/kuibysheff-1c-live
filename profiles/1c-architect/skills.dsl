@@ -1,5 +1,5 @@
 skill "workspace" {
-  policy: "List and read in/ and out/ only. Never list the home root. One home.write per turn, paths under out/. home.run program python runs a profile skill script and nothing else. Do not write out/src."
+  policy: "List and read in/ and out/ only. Never list the home root. One home.write per turn, paths under out/. Copy skill scripts into out/tools/ then home.run program python on a home-relative path. Do not run scripts from the skill folder. Do not write out/src."
   allowed_tools: ["home.list", "home.read", "home.write", "home.run"]
 }
 
@@ -19,17 +19,17 @@ skill "web_search" {
 }
 
 skill "meta-info" {
-  policy: "Read this skill with profile.read_skill before inspecting metadata. Run its python script with home.run program python. Do not invent field names."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent field names."
   allowed_tools: ["home.list", "home.read", "home.run"]
 }
 
 skill "form-info" {
-  policy: "Read this skill with profile.read_skill before inspecting forms. Run its python script with home.run program python. Do not invent element names."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path. Do not invent element names."
   allowed_tools: ["home.list", "home.read", "home.run"]
 }
 
 skill "cf-info" {
-  policy: "Read this skill with profile.read_skill before inspecting configuration dump. Run its python script with home.run program python."
+  policy: "Read this skill with profile.read_skill. Copy the companion .py into out/tools/ with home.write. Run with home.run program python on a home-relative path."
   allowed_tools: ["home.list", "home.read", "home.run"]
 }
 
@@ -44,6 +44,6 @@ skill "cfe-diff" {
 }
 
 skill "service-admin" {
-  policy: "Optional remote admin of this job only. Read this skill with profile.read_skill. Run service_admin.py from in/service-admin.txt via home.run program python. Subcommands: status, log, health, reindex. Do not pass or print the token. Do not call any other admin URL."
+  policy: "Optional remote admin of this job only. Read this skill with profile.read_skill. Copy the script into out/tools/ with home.write from the skill companion or in/service-admin.txt. Run with home.run program python on a home-relative path. Subcommands: status, log, health, reindex. Do not pass or print the token. Do not call any other admin URL."
   allowed_tools: ["home.list", "home.read", "home.run"]
 }

@@ -1,17 +1,8 @@
----
-name: epf-bsp-init
-description: Добавить функцию регистрации БСП (СведенияОВнешнейОбработке) в модуль объекта обработки
-argument-hint: <ProcessorName> <Вид>
-allowed-tools:
-  - Read
-  - Edit
-  - Glob
-  - Grep
----
-
 # /epf-bsp-init — Регистрация обработки в БСП
 
-Добавляет в модуль объекта обработки функцию `СведенияОВнешнейОбработке()`, необходимую для регистрации в подсистеме «Дополнительные отчёты и обработки» БСП.
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Usage
 
@@ -206,7 +197,3 @@ allowed-tools:
 - Добавить форму: `/epf-add-form`
 - Добавить макет: `/template-add`
 - Собрать EPF: `/epf-build`
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

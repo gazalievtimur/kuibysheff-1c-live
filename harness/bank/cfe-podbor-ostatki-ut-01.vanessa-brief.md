@@ -1,7 +1,6 @@
 # Vanessa brief: остатки по складам в подборе
 
-Primary contract for this stage (with `in/vanessa-goal.md`). Do not open a CF research tour.
-The orchestrator fails the stage if the gate scenario or required needles are missing from the feature.
+Execution order for the Vanessa stage of this task. `in/vanessa-goal.md` keeps the exact scenario title; this file says what to write and what not to open. Do not search the configuration.
 
 ## Gate (exact title)
 

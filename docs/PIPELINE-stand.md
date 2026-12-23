@@ -3,12 +3,12 @@
 Обязательная цепочка для задач вроде TASK1* (УТ CFE + UI-приёмка):
 
 ```text
-analyst → architect (design) → coder → vanessa (feature)
-       → architect (code-review) → [если Must fix] coder (post-review)
-       → оркестратор: LoadConfigFromFiles/DumpCfg → Vanessa re-verify
+analyst → architect (design) → coder
+       → vanessa (feature) → оркестратор: LoadConfigFromFiles/DumpCfg → Vanessa accept
+       → [если Vanessa красная] правка feature/кода → re-verify
 ```
 
-Без шага **architect code-review** цикл **не считается завершённым**, даже если первая Vanessa уже зелёная.
+**1c-reviewer временно не в цепочке** (профиль остаётся, харнес стадию `review` пропускает). После `coder/out/src` сразу Vanessa / сборка CFE.
 
 ## Роли
 
@@ -16,29 +16,21 @@ analyst → architect (design) → coder → vanessa (feature)
 |-----|-------------|----------------|-------|
 | Design | `1c-architect` | план analyst | `architecture.md` binding |
 | Implement | `1c-coder` | binding + tasks | `out/src/**` |
+| **Code-review** | `1c-reviewer` | `in/review-brief.md` + код + binding | `out/architect-code-review.md` |
+| **Fix** | `1c-coder` | `in/architect-code-review.md` + Must | правки `out/src` |
 | UI feature | `1c-vanessa` / оркестратор | agreements + steps | `.feature` |
 | Accept | оркестратор | `Run-Vanessa.ps1` | `bdd=0` |
-| **Code-review** | `1c-architect` | `in/review-brief.md` + код + binding | `out/architect-code-review.md` |
-| **Fix** | `1c-coder` | `in/architect-code-review.md` + Must | правки `out/src` |
-| Re-verify | оркестратор | после Must | reload CFE + Vanessa |
+| Re-verify | оркестратор | после fail Vanessa / Must | reload CFE + Vanessa |
 
-Лимит циклов review→fix→reverify: **2**. При незакрытых Must после 2 — эскалация оператору.
+Пока **1c-reviewer выключен**, лимит review→fix не действует. После Vanessa — циклы по fail feature/кода.
 
 ## Оркестратор (Cursor / человек с `kbshff run`)
 
-После **зелёной** Vanessa (или после coder, если Vanessa ещё не гонялась, но `out/src` готов — предпочтительно **после** первой Vanessa):
+После **готового** `coder/out/src`:
 
-1. Подготовить `homes/<TASK>/in/`:
-   - `review-brief.md` — из шаблона `protected/agents/1c-architect/review-brief.template.md` (подставить пути/имя CFE).
-   - `architecture.md` — актуальный binding.
-   - Код на ревью: скопировать ключевой `Module.bsl` в `in/Module.bsl` и/или указать путь в brief; при необходимости `code-report.md`, `vanessa-run-description.md`.
-2. `kbshff run --agent 1c-architect --home homes/<TASK> --prompt "Code-review mode: follow in/review-brief.md"`.
-3. Прочитать `out/architect-code-review.md`:
-   - **approve** и пустой Must → записать в `orchestrator-report.md`, **конец**.
-   - **request changes** / Must непустой → шаг 4.
-4. Положить `architect-code-review.md` в `in/`, убедиться что `out/src` на месте, `kbshff run --agent 1c-coder` с Goal «post-review fix».
-5. LoadConfigFromFiles + UpdateDBCfg + DumpCfg расширения; `Run-Vanessa.ps1` (лог `vanessa-run-after-review*.out.txt`).
-6. При fail Vanessa — чинить feature/код по правилам стенда; при новых Must — ещё один review-цикл (счётчик ≤ 2). Перед правкой снять сводку ошибок журнала расширением `КБ_ДиагностикаЖурнала` (см. ниже) и положить JSON рядом с логом прогона.
+1. Не запускать `1c-reviewer` (стадия временно пропущена харнесом).
+2. LoadConfigFromFiles + UpdateDBCfg + DumpCfg расширения; стадия vanessa + `Run-Vanessa.ps1`.
+3. При fail Vanessa — чинить feature/код по правилам стенда. Перед правкой снять сводку ошибок журнала расширением `КБ_ДиагностикаЖурнала` (см. ниже) и положить JSON рядом с логом прогона.
 
 Агент `1c-implementer` **не** запускать: бинарь `.cfe` / `.epf` / `.erf` собирает оркестратор из `coder/out/src`.
 
@@ -56,14 +48,14 @@ analyst → architect (design) → coder → vanessa (feature)
 
 ## Профили
 
-- Architect: режим по наличию `in/review-brief.md` (`master_prompt` / `rules`).
+- Architect: только design (`master_prompt` / `rules`). Code-review — отдельный агент `1c-reviewer`.
 - Coder: режим по наличию `in/architect-code-review.md` с Must (`master_prompt` / `rules`).
 
 ## Артефакты
 
 | Файл | Кто |
 |------|-----|
-| `out/architect-code-review.md` | architect (review) |
+| `out/architect-code-review.md` | 1c-reviewer |
 | `out/code-report.md` § Post-review | coder (fix) |
 | `out/orchestrator-report.md` | оркестратор (вкл. review → reverify) |
 | `logs/vanessa-run-after-review*.out.txt` | оркестратор |

@@ -1,11 +1,8 @@
----
-name: 1c-platform-tools-support
-description: Поддержка конфигурации и поставка. Используй, когда пользователь просит выгрузить в dist, обновить поддержку из cf/cfu, создать комплект поставки, файлы cf/cfu, шаблон поставки.
----
-
 # Поддержка и поставка: команды и MCP
 
-Выполняй операции с поддержкой и поставкой через команды расширения или инструменты MCP. **Выполняй команду сам** (Execute Command или MCP), не проси пользователя нажимать палитру.
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Команды расширения
 
@@ -38,7 +35,3 @@ description: Поддержка конфигурации и поставка. И
 
 - Вызови `configuration_dumpToDist` или команду `1c-platform-tools.configuration.dumpToDist` с projectPath корня проекта.
 - Для создания комплекта поставки — `support_createDistributivePackage` (MCP) или `1c-platform-tools.support.createDistributivePackage` (команда).
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

@@ -32,4 +32,10 @@ bash /home/aidev/bin/ut11-pg-migrate.sh restore-from-dt
 # при необходимости снова publish
 ```
 
-Переменные по умолчанию: `PG_USER=usr1cv8` `PG_PASS=usr1cv8` `PG_DB=ut11` `IB_NAME=ut11`.
+## Vanessa
+
+- Windows/harness: `.kuibysheff/runtime/test-infobase.json` → `Srvr=192.168.68.119;Ref=ut11pg`
+- `Run-Vanessa.ps1` читает этот файл и синхронизирует `tools/VAParams.json`
+- Ubuntu: `/home/aidev/vanessa-ut11` → `Srvr=localhost;Ref=ut11pg` (`run-vanessa.sh`, `VAParams.json`)
+
+Переменные по умолчанию migrate: `PG_USER=usr1cv8` `PG_PASS=usr1cv8` `PG_DB=ut11pg` `IB_NAME=ut11pg`.

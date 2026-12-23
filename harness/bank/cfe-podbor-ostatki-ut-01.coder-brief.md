@@ -1,7 +1,7 @@
 # Coder brief — Подбор остатков по складам
 
-Primary contract. Do not spend turns on exploratory code-index.grep_code for ОстаткиТоваров after cfe-init/borrow.
-Read this file once, write coder_memory.md, then implement.
+This file is the execution order for the coder stage of this task. Its presence is the mode: do not search the configuration for names already written here.
+Read it once, write `out/coder_memory.md` once, then implement. `cfe-borrow` creates an empty `Module.bsl`; that empty file is not done — overwrite it with the handlers and the query.
 
 ## Already known
 
@@ -43,7 +43,7 @@ Extension module must contain three `&После("...")` wrappers with matching 
 ## Delivery order
 
 1. cfe-init + borrow processor/form (if out/src/Configuration.xml missing).
-2. Immediately write Forms/Форма/Ext/Form/Module.bsl with &После + query (do not re-grep CF for the table).
+2. Immediately overwrite Forms/Форма/Ext/Form/Module.bsl with &После + query (do not re-grep CF for the table). An empty file left by borrow does not count.
 3. bsl-language-server.analyze, then code-report.md, done=true.
 4. Accept requires &После and ТоварыНаСкладах in out/src. Borrow-only goal_reached fails.
 

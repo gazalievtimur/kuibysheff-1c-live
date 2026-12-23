@@ -1,16 +1,12 @@
-﻿---
-name: form-validate
-description: Валидация управляемой формы 1С. Используй после создания или модификации формы для проверки корректности. При наличии BaseForm автоматически проверяет callType и ID расширений
-argument-hint: <FormPath> [-Detailed] [-MaxErrors 30]
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
----
-
 # /form-validate — валидация управляемой формы 1С
 
-Проверяет Form.xml на структурные ошибки: уникальность ID, наличие companion-элементов, корректность ссылок DataPath и команд.
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/form-validate.py`. Copy the file you need to `out/tools/`.
+
+Валидация управляемой формы 1С. Используй после создания или модификации формы для проверки корректности. При наличии BaseForm автоматически проверяет callType и ID расширений
 
 ## Параметры
 
@@ -23,12 +19,6 @@ allowed-tools:
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/form-validate.ps1 -FormPath "Catalogs/Номенклатура/Forms/ФормаЭлемента"
-powershell.exe -NoProfile -File scripts/form-validate.ps1 -FormPath "src/МояОбработка/Forms/Форма/Ext/Form.xml"
+python out/tools/form-validate.py -FormPath "Catalogs/Номенклатура/Forms/ФормаЭлемента"
+python out/tools/form-validate.py -FormPath "src/МояОбработка/Forms/Форма/Ext/Form.xml"
 ```
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-implementer\form-validate\scripts\form-validate.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

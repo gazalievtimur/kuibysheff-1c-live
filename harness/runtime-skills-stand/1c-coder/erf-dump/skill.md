@@ -1,15 +1,10 @@
-﻿---
-name: erf-dump
-description: Разобрать ERF-файл отчёта 1С в XML-исходники. Используй когда пользователь просит разобрать, декомпилировать отчёт, получить исходники из ERF файла
-argument-hint: <ErfFile>
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
-  - Grep
----
-
 # /erf-dump — Разборка отчёта
+
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
+
+Разобрать ERF-файл отчёта 1С в XML-исходники. Используй когда пользователь просит разобрать, декомпилировать отчёт, получить исходники из ERF файла
 
 ## Usage
 
@@ -41,7 +36,7 @@ allowed-tools:
 Используй общий скрипт из epf-dump:
 
 ```powershell
-powershell.exe -NoProfile -File scripts/../epf-dump/scripts/epf-dump.ps1 <параметры>
+python out/tools/../epf-dump/scripts/epf-dump.py <параметры>
 ```
 
 ### Параметры скрипта
@@ -64,14 +59,8 @@ powershell.exe -NoProfile -File scripts/../epf-dump/scripts/epf-dump.ps1 <пар
 
 ```powershell
 # Разборка отчёта (файловая база)
-powershell.exe -NoProfile -File scripts/../epf-dump/scripts/epf-dump.ps1 -InfoBasePath "C:\Bases\MyDB" -InputFile "build/МойОтчёт.erf" -OutputDir "src"
+python out/tools/../epf-dump/scripts/epf-dump.py -InfoBasePath "C:\Bases\MyDB" -InputFile "build/МойОтчёт.erf" -OutputDir "src"
 
 # Серверная база
-powershell.exe -NoProfile -File scripts/../epf-dump/scripts/epf-dump.ps1 -InfoBaseServer "srv01" -InfoBaseRef "MyDB" -UserName "Admin" -Password "secret" -InputFile "build/МойОтчёт.erf" -OutputDir "src"
+python out/tools/../epf-dump/scripts/epf-dump.py -InfoBaseServer "srv01" -InfoBaseRef "MyDB" -UserName "Admin" -Password "secret" -InputFile "build/МойОтчёт.erf" -OutputDir "src"
 ```
-
-## Запуск из профиля
-
-Общий скрипт с `epf-dump`. Запускай через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-coder\epf-dump\scripts\epf-dump.py`
-Аргументы бери из этого скила (входной `.erf`). Результат пиши только под out/ дома задачи.

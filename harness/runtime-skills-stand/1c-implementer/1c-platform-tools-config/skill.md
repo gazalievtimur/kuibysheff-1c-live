@@ -1,11 +1,8 @@
----
-name: 1c-platform-tools-config
-description: Конфигурации запуска (env.json, launch.json). Используй, когда пользователь просит открыть env.json, launch.json, настройки запуска проекта, отредактировать конфигурацию запуска.
----
-
 # Конфигурации запуска: команды расширения
 
-Открывай env.json или launch.json через команды расширения. **Выполняй команду сам** (Execute Command), не проси пользователя искать файл вручную.
+## Kuibysheff
+
+This skill is a usage guide. Follow `profile.read_skill` text. Companion scripts, if any, are copied into `out/tools/` and run with `home.run` program `python` on a home-relative path. Do not run files from the skill folder.
 
 ## Когда вызывать
 
@@ -25,7 +22,3 @@ description: Конфигурации запуска (env.json, launch.json). И
 
 - Выполни команду `1c-platform-tools.config.env.edit` — откроется env.json текущего проекта.
 - Выполни `1c-platform-tools.launch.editConfigurations` — откроется launch.json или редактор конфигураций запуска.
-
-## Запуск из профиля
-
-У этого скила нет python-скрипта. Следуй тексту выше и не выдумывай файлы.

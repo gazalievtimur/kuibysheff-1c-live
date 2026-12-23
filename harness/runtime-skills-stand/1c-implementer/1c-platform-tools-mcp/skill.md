@@ -1,9 +1,8 @@
----
-name: 1c-platform-tools-mcp
-description: Карта MCP/скриптов для implementer в Kuibysheff. Не выдумывай сервер mcp-1c-platform-tools — его нет в agent-config этого профиля.
----
-
 # MCP в профиле 1c-implementer (Kuibysheff)
+
+## Kuibysheff
+
+This skill has no companion script. Use the MCP tools listed in `skills.dsl`. Do not invent VS Code or Cursor tool names. Do not run Bash or `powershell.exe`.
 
 ## Что реально подключено (`agent-config.yaml`)
 
@@ -30,7 +29,3 @@ description: Карта MCP/скриптов для implementer в Kuibysheff. �
 | EPF/ERF | `epf-build`, `epf-validate`, `erf-build`, `erf-validate` |
 
 `projectPath` / env.json из IDE-скиллов здесь не применяются, пока не подключён отдельный MCP.
-
-## Запуск из профиля
-
-Скрипта у этого скила нет. Для платформенных операций — соседние `db-*` / `cfe-*` / `epf-*` skills.

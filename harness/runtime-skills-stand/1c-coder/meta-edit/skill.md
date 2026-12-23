@@ -1,30 +1,25 @@
-﻿---
-name: meta-edit
-description: Точечное редактирование объекта метаданных 1С. Используй когда нужно добавить, удалить или изменить реквизиты, табличные части, измерения, ресурсы или свойства существующего объекта конфигурации
-argument-hint: <ObjectPath> -Operation <op> -Value "<val>" | -DefinitionFile <json> [-NoValidate]
-allowed-tools:
-  - Bash
-  - Read
-  - Write
-  - Glob
----
-
 # /meta-edit — точечное редактирование метаданных 1С
 
-Атомарные операции модификации существующих XML объектов метаданных.
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/meta-edit.py`. Copy the file you need to `out/tools/`.
+
+Точечное редактирование объекта метаданных 1С. Используй когда нужно добавить, удалить или изменить реквизиты, табличные части, измерения, ресурсы или свойства существующего объекта конфигурации
 
 ## Команда
 
 ### Inline mode (простые операции)
 
 ```powershell
-powershell.exe -NoProfile -File scripts/meta-edit.ps1 -ObjectPath "<path>" -Operation <op> -Value "<val>"
+python out/tools/meta-edit.py -ObjectPath "<path>" -Operation <op> -Value "<val>"
 ```
 
 ### JSON mode (сложные/комбинированные)
 
 ```powershell
-powershell.exe -NoProfile -File scripts/meta-edit.ps1 -DefinitionFile "<json>" -ObjectPath "<path>"
+python out/tools/meta-edit.py -DefinitionFile "<json>" -ObjectPath "<path>"
 ```
 
 | Параметр | Описание |
@@ -106,9 +101,3 @@ Batch через `;;` во всех операциях. Подробный си�
 /meta-validate <ObjectPath>    — валидация после редактирования
 /meta-info <ObjectPath>        — визуальная сводка
 ```
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-coder\meta-edit\scripts\meta-edit.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

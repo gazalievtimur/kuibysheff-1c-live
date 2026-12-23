@@ -1,17 +1,12 @@
-﻿---
-name: form-edit
-description: Добавление элементов, реквизитов и команд в существующую управляемую форму 1С. Используй когда нужно точечно модифицировать готовую форму
-argument-hint: <FormPath> <JsonPath>
-allowed-tools:
-  - Bash
-  - Read
-  - Write
-  - Glob
----
-
 # /form-edit — Редактирование формы
 
-Добавляет элементы, реквизиты и/или команды в существующий Form.xml. Автоматически выделяет ID из правильного пула, генерирует companion-элементы (ContextMenu, ExtendedTooltip, и др.) и обработчики событий.
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/form-edit.py`. Copy the file you need to `out/tools/`.
+
+Добавление элементов, реквизитов и команд в существующую управляемую форму 1С. Используй когда нужно точечно модифицировать готовую форму
 
 ## Использование
 
@@ -29,7 +24,7 @@ allowed-tools:
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/form-edit.ps1 -FormPath "<путь>" -JsonPath "<путь>"
+python out/tools/form-edit.py -FormPath "<путь>" -JsonPath "<путь>"
 ```
 
 ## JSON формат
@@ -189,9 +184,3 @@ powershell.exe -NoProfile -File scripts/form-edit.ps1 -FormPath "<путь>" -Js
 3. `/form-edit` — добавить в форму
 4. `/form-validate` — проверить корректность
 5. `/form-info` — убедиться что добавилось правильно
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-coder\form-edit\scripts\form-edit.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

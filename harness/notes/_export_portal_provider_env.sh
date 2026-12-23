@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-AGENTS = ("1c-analyst", "1c-architect", "1c-yaxunit", "1c-coder", "1c-vanessa")
+AGENTS = ("1c-analyst", "1c-architect", "1c-reviewer", "1c-yaxunit", "1c-coder", "1c-vanessa")
 
 
 def agent_env_suffix(agent_id: str) -> str:

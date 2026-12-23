@@ -1,15 +1,12 @@
-﻿---
-name: epf-dump
-description: Разобрать EPF-файл обработки 1С (EPF/ERF) в XML-исходники. Используй когда пользователь просит разобрать, декомпилировать обработку, получить исходники из EPF/ERF файла
-argument-hint: <EpfFile>
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
-  - Grep
----
-
 # /epf-dump — Разборка обработки
+
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/epf-dump.py`. Copy the file you need to `out/tools/`.
+
+Разобрать EPF-файл обработки 1С (EPF/ERF) в XML-исходники. Используй когда пользователь просит разобрать, декомпилировать обработку, получить исходники из EPF/ERF файла
 
 ## Usage
 
@@ -39,7 +36,7 @@ allowed-tools:
 ## Команда
 
 ```powershell
-powershell.exe -NoProfile -File scripts/epf-dump.ps1 <параметры>
+python out/tools/epf-dump.py <параметры>
 ```
 
 ### Параметры скрипта
@@ -62,14 +59,8 @@ powershell.exe -NoProfile -File scripts/epf-dump.ps1 <параметры>
 
 ```powershell
 # Разборка обработки (файловая база)
-powershell.exe -NoProfile -File scripts/epf-dump.ps1 -InfoBasePath "C:\Bases\MyDB" -InputFile "build/МояОбработка.epf" -OutputDir "src"
+python out/tools/epf-dump.py -InfoBasePath "C:\Bases\MyDB" -InputFile "build/МояОбработка.epf" -OutputDir "src"
 
 # Серверная база
-powershell.exe -NoProfile -File scripts/epf-dump.ps1 -InfoBaseServer "srv01" -InfoBaseRef "MyDB" -UserName "Admin" -Password "secret" -InputFile "build/МояОбработка.epf" -OutputDir "src"
+python out/tools/epf-dump.py -InfoBaseServer "srv01" -InfoBaseRef "MyDB" -UserName "Admin" -Password "secret" -InputFile "build/МояОбработка.epf" -OutputDir "src"
 ```
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-coder\epf-dump\scripts\epf-dump.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

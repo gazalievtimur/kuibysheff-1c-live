@@ -1,16 +1,12 @@
-﻿---
-name: cf-init
-description: Создать пустую конфигурацию 1С (scaffold XML-исходников). Используй когда нужно начать новую конфигурацию с нуля
-argument-hint: <Name> [-Synonym <name>] [-OutputDir src]
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
----
-
 # /cf-init — Создание пустой конфигурации 1С
 
-Создаёт scaffold исходников пустой конфигурации 1С: `Configuration.xml`, `Languages/Русский.xml`.
+## Kuibysheff
+
+Do not run scripts from the skill folder. Call `profile.read_skill` with this skill name to read `skill.md`. If there is a companion `.py`, call `profile.list_skill` then `profile.read_skill` with `path` set to that relative file. Copy the script into the home with `home.write` as `out/tools/<script>.py`. Run with `home.run` program `python` and a home-relative path. cwd is the home root. Pass a CF dump only as a script argument (`-ConfigPath` from `in/code-index-contract.md` when needed). Write results only under `out/`. Do not use Bash, `powershell.exe`, or an absolute `runtime/skills` path.
+
+Companion python: `scripts/cf-init.py`. Copy the file you need to `out/tools/`.
+
+Создать пустую конфигурацию 1С (scaffold XML-исходников). Используй когда нужно начать новую конфигурацию с нуля
 
 ## Параметры и команда
 
@@ -24,7 +20,7 @@ allowed-tools:
 | `CompatibilityMode` | Режим совместимости (default: `Version8_3_24`) |
 
 ```powershell
-powershell.exe -NoProfile -File scripts/cf-init.ps1 -Name "МояКонфигурация"
+python out/tools/cf-init.py -Name "МояКонфигурация"
 ```
 
 ## Примеры
@@ -47,9 +43,3 @@ powershell.exe -NoProfile -File scripts/cf-init.ps1 -Name "МояКонфигу�
 /cf-info test-tmp/cf          — проверить созданное
 /cf-validate test-tmp/cf      — валидировать
 ```
-
-## Запуск из профиля
-
-Скрипт лежит в runtime skills агента. Запускай его через home.run, program python.
-Файл: `C:\Agents Kbshff\1C\.kuibysheff\runtime\skills\1c-coder\cf-init\scripts\cf-init.py`
-Аргументы бери из этого скила. Результат пиши только под out/ дома задачи.

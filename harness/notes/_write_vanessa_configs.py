@@ -4,7 +4,9 @@ from pathlib import Path
 
 root = Path("/home/aidev/vanessa-ut11")
 epf = "/home/aidev/.local/share/oscript/lib/vanessa-automation-single/vanessa-automation-single.epf"
-ib = "/home/aidev/1c-bases/ut11"
+# Postgres server IB on the local 1C cluster (not the old file IB)
+ib_connect = 'Srvr="localhost";Ref="ut11pg";'
+ibconnection = r"/Slocalhost\ut11pg"
 dop = '/N"Администратор"'
 platform_ver = "8.3.27.2342"
 
@@ -39,7 +41,7 @@ vap = {
             "Имя": "Этот клиент",
             "Синоним": "Этот клиент",
             "ТипКлиента": "Тонкий",
-            "ПутьКИнфобазе": ib,
+            "ПутьКИнфобазе": ib_connect,
             "ДопПараметры": dop,
             "ИмяКомпьютера": "localhost",
             "ПортЗапускаТестКлиента": "48100",
@@ -52,7 +54,7 @@ vap = {
 
 autumn = {
     "vrunner": {
-        "ibconnection": f'/F"{ib}"',
+        "ibconnection": ibconnection,
         "v8version": platform_ver,
         "run": {
             "enterprise": {
@@ -75,12 +77,14 @@ autumn = {
     json.dumps(
         {
             "id": "ut11-infostart",
-            "name": "UT Infostart (Vanessa)",
-            "type": "file",
-            "path": ib,
+            "name": "UT Infostart (Vanessa / Postgres ut11pg)",
+            "type": "server",
+            "server": "localhost",
+            "ref": "ut11pg",
             "user": "Администратор",
             "password": "",
             "v8path": f"/opt/1cv8/x86_64/{platform_ver}",
+            "web": "http://127.0.0.1/ut11/",
         },
         ensure_ascii=False,
         indent=2,

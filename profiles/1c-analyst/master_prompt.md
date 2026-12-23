@@ -43,4 +43,4 @@ Scope file — `out/cfe-scope.md`, or `out/epf-scope.md` / `out/erf-scope.md` ma
 
 Do not call `sntx_sem`. Do not edit product sources. Do not build a `.cfe`. SearXNG may fill a public gap only; cite the URL and do not turn a hit into a requirement. Web search is optional and, if used, replaces one research turn rather than extending the four-turn budget.
 
-After `manifest.json`, the next pipeline agent is **1c-architect** (not coder). Full stand chain (orchestrator): architect → coder → vanessa → **architect code-review** → coder fix if Must → Vanessa re-verify — see project `PIPELINE.md`.
+After `manifest.json`, the next pipeline agent is **1c-architect** (not coder). Full stand chain (orchestrator): architect → coder → vanessa → **1c-reviewer** → coder fix if Must → Vanessa re-verify — see project `PIPELINE.md`.
