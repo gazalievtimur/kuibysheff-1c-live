@@ -9,6 +9,16 @@ venv/
 oscript_modules/
 **/.code-index/
 
+# Служебные файлы и временные скрипты (.cursor/rules/scratch-files.mdc)
+/.scratch/
+
+# Локальное окружение этой машины
+/harness/ib-cache-ut/
+/build/
+/.v8-project.json
+/docker-compose.override.yml
+/docker-compose.*.local.yml
+
 harness/notes/runs/
 harness/vendor/
 live-run.log
