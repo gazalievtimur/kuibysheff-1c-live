@@ -9,6 +9,6 @@
 
 - MCP [`1c-sntx-sem`](https://github.com/gybson63/1c-sntx-sem)
 - [`code-index`](https://github.com/Regsorm/code-index-mcp) по продуктовой CF
-- MCP [`bsl-language-server`](https://github.com/1c-syntax/bsl-language-server) (`analyze` по написанному тестовому BSL)
+- MCP [`bsl-language-server`](https://github.com/1c-syntax/bsl-language-server) (LSP по найденному модулю и обязательный `analyze` по написанному тестовому BSL)
 - пакет `in/docs/` (обязателен на eval)
 - Опционально SearXNG

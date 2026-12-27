@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "main": "server.js",
-  "description": "stdio MCP bridge: tool analyze(srcDir) over bsl-language-server exec JAR",
+  "description": "stdio MCP bridge: long-lived bsl-language-server lsp plus batch analyze/version",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0"
   }

@@ -19,8 +19,13 @@ skill "code_index" {
 }
 
 skill "bsl_lint" {
-  policy: "REQUIRED after writing YAxUnit BSL: call bsl-language-server.analyze with absolute srcDir from in/bsl-lint.json. Fix errors before done=true. Tests are BSL too."
-  allowed_tools: ["bsl-language-server.analyze", "bsl-language-server.version", "bsl_language_server.analyze", "bsl_language_server.version"]
+  policy: "REQUIRED after writing YAxUnit BSL: call bsl-language-server.analyze with absolute srcDir from in/bsl-lint.json. Fix errors before done=true. Tests are BSL too. After the file is known, document_symbols / hover / definition / find_references may confirm a symbol."
+  allowed_tools: ["bsl-language-server.analyze", "bsl-language-server.version", "bsl-language-server.document_symbols", "bsl-language-server.hover", "bsl-language-server.definition", "bsl-language-server.find_references", "bsl_language_server.analyze", "bsl_language_server.version", "bsl_language_server.document_symbols", "bsl_language_server.hover", "bsl_language_server.definition", "bsl_language_server.find_references"]
+}
+
+skill "bsl-language-server" {
+  policy: "Same as bsl_lint. profile.read_skill name bsl-language-server. No python script."
+  allowed_tools: ["bsl-language-server.analyze", "bsl-language-server.version", "bsl-language-server.document_symbols", "bsl-language-server.hover", "bsl-language-server.definition", "bsl-language-server.find_references", "bsl_language_server.analyze", "bsl_language_server.version", "bsl_language_server.document_symbols", "bsl_language_server.hover", "bsl_language_server.definition", "bsl_language_server.find_references"]
 }
 
 skill "local_research" {
