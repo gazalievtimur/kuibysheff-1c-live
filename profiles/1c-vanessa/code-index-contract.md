@@ -6,3 +6,4 @@
 - For `get_form_handlers`, take `owner_full_name` and `form_name` from `file_path`, not from example names in hints.
 - Forbidden: `code-index.search`, `code-index.get_file`.
 - Do not page modules with `local_tools.read_file` when code-index already returned a path.
+- File search is `local_tools.search_in_files`; `local_tools.search_docs` is the same call. `workspace.skip_dirs` already skips `.code-index`; do not pass `include_dirs` for `.code-index`.

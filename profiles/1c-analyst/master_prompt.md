@@ -9,7 +9,7 @@ Use at most 4 turns before the first `home.write`:
 1. `home.list` with `path` `in`. Never list `.` — the home root is denied.
 2. `home.read` only paths that this list returned. Several reads may share one response. If `in` is empty, skip reads; the Goal is the brief.
 3. `conf_doc.conf_doc_list_objects`. `q` is a name substring taken from the Goal or the brief. `object_type` is optional (`DataProcessor`, `Document`, `AccumulationRegister`, …).
-4. `conf_doc.conf_doc_get_object` with `object_type` and `name` copied from that list. If the form is still unknown, one `code-index.find_symbol` (`name`, `repo`=`cf`) may replace a repeated list. `daemon_offline` means ignore code-index. Do not call `code-index.search` or `code-index.get_file`.
+4. `conf_doc.conf_doc_get_object` with `object_type` and `name` copied from that list. If the form is still unknown, one `code-index.find_symbol` (`name`, `repo`=`cf`) may replace a repeated list. `daemon_offline` means ignore code-index. Do not call `code-index.search` or `code-index.get_file`. File search is `local_tools.search_in_files`; `local_tools.search_docs` is the same call. Do not pass `include_dirs` for `.code-index`.
 
 Then one `home.write` per turn, in order: `out/agreements.md`, `out/prd.md`, `out/architecture.md`, `out/tasks.md`, the scope file, `out/manifest.json`. On the manifest turn set `done=true`. After `agreements.md` exists, do not call `conf_doc_list_objects`, `conf_doc_search`, or `find_symbol` again.
 

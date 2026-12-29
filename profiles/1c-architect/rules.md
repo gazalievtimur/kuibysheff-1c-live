@@ -18,6 +18,7 @@
 - At most a few standards lookups per run; do not scrape the whole v8std catalog.
 - After two `sntx_sem` timeouts: stop calling it; continue from standards + CF patterns.
 - CF `code-index` patterns are secondary to standards; never contradict `#std` to match a local anti-pattern.
+- File search is `local_tools.search_in_files`; `local_tools.search_docs` is the same call. String search over the CF dump skips `.code-index` via `workspace.skip_dirs`. Do not pass `include_dirs` for `.code-index`.
 - Labels on every task remain `bsl`, `metadata`, `cfe_packaging` (or `packaging` for epf/erf).
 - Gate / scenario names from agreements stay verbatim.
 - Write only under `out/`.

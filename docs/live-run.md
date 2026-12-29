@@ -111,6 +111,8 @@
 
 Поиск по конфигурации идёт через `code-index`: состав инструментов — `Available MCP tools` конкретного прогона, не фиксированный список. Правила вызова — `in/code-index-contract.md`. Инструментов `code-index.search` и `code-index.get_file` нет: политика отвечает `denied`. Это не офлайн индекса. `denied` на любом другом имени значит, что инструмента нет; тот же вызов не повторять. `local_tools.read_file` листает файл по символьному `offset`, не по номеру строки.
 
+Строковый поиск по файлам — `local_tools.search_in_files`. Старое имя `local_tools.search_docs` остаётся тем же вызовом: в `access.tools.builtins` и `skills.allowed_tools` достаточно канонического имени, оба вызова доступны. По умолчанию `kind` равен `string`. В конфиге стадии поле `access.filesystem.workspace.skip_dirs` включает `.code-index` (и обычный список `.git`, `node_modules`, `target`, `logs`, `.cursor`), чтобы поиск по выгрузке CF снова не читал индекс. `include_dirs` с `.code-index` в этом прогоне не передавать. Служебные каталоги `.kuibysheff` и `protected` закрыты всегда.
+
 Остановить стадию разработчика до лимита итераций, если к 12-й нет файла в `out/src`, либо в трейсе уже несколько `policy error: tool code-index.search denied` / `get_file denied` подряд. Типичный провал: `stop_reason=limit_reached`, `home_write_ok=false`, `parse_failures=0` — HTTP к модели был 200, но `home.write` не вызывался ни разу.
 
 Тишина в логе на несколько минут при живом процессе — это ожидание ответа модели в пределах 10 минут, а не зависание. Повтор той же итерации с `directive parse failed` и одинаковым `content_len` — модель зациклилась на неразобранном JSON и до `goal_reached` сама не дойдёт.

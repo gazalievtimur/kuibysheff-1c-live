@@ -19,6 +19,7 @@ For `epf`/`erf`: the tree is populated, plus `out/implement-report.md` (with a v
 - For `epf` / `erf`: hierarchical external dump (`<Name>.xml` and `<Name>/Ext/`)
 - Cross-check against the scope file / baseline rules / agreements identifiers
 - code-index only as in `in/code-index-contract.md` (`repo=cf`). No `search` or `get_file`
+- File search is `local_tools.search_in_files`; `local_tools.search_docs` is the same call. String search over the CF dump skips `.code-index` via `workspace.skip_dirs`. Do not pass `include_dirs` for `.code-index`.
 - Trivial syntax/structure fixups that do not change behavior or identifiers
 - Packaging reports and CheckConfig/staging checklist
 - **Required** `bsl-language-server.analyze` on packed BSL (`in/bsl-lint.json`)

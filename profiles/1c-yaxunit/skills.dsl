@@ -4,8 +4,8 @@ skill "workspace" {
 }
 
 skill "yaxunit_docs" {
-  policy: "Public YAxUnit snapshot is under in/docs/. Read it before writing tests. Do not invent API."
-  allowed_tools: ["home.list", "home.read", "local_tools.read_file", "local_tools.search_docs"]
+  policy: "Public YAxUnit snapshot is under in/docs/. Read it before writing tests. Do not invent API. File search is local_tools.search_in_files; local_tools.search_docs is the same call."
+  allowed_tools: ["home.list", "home.read", "local_tools.read_file", "local_tools.search_in_files"]
 }
 
 skill "platform_help" {
@@ -14,7 +14,7 @@ skill "platform_help" {
 }
 
 skill "code_index" {
-  policy: "Read/search CF dump to know objects under test. Every call must pass repo=cf. Read in/code-index-contract.md. find_symbol needs name. Do not repeat it. Next call is read_file(path, line_start, line_end) or get_form_handlers. The object name inside a hint is an example; take owner_full_name and form_name from file_path. Do not call code-index.search or code-index.get_file. Do not invent symbols."
+  policy: "Read/search CF dump to know objects under test. Every call must pass repo=cf. Read in/code-index-contract.md. find_symbol needs name. Do not repeat it. Next call is read_file(path, line_start, line_end) or get_form_handlers. The object name inside a hint is an example; take owner_full_name and form_name from file_path. Do not call code-index.search or code-index.get_file. Do not invent symbols. Fallback file search is local_tools.search_in_files (alias local_tools.search_docs). workspace.skip_dirs already skips .code-index; do not pass include_dirs for .code-index."
   allowed_tools: ["code-index.find_symbol", "code-index.list_files", "code-index.grep_code", "code-index.grep_body", "code-index.read_file", "code-index.get_file_summary", "code-index.get_object_structure", "code-index.get_form_handlers", "code-index.search_terms"]
 }
 
@@ -24,8 +24,8 @@ skill "bsl_lint" {
 }
 
 skill "local_research" {
-  policy: "Fallback research over the product CF workspace via local_tools."
-  allowed_tools: ["local_tools.search_docs", "local_tools.read_file"]
+  policy: "Fallback research over the product CF workspace via local_tools.search_in_files (alias local_tools.search_docs). Default kind is string. workspace.skip_dirs already skips .code-index; do not pass include_dirs for .code-index."
+  allowed_tools: ["local_tools.search_in_files", "local_tools.read_file"]
 }
 
 skill "web_search" {

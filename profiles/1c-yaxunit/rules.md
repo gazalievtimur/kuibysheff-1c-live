@@ -12,6 +12,7 @@
 - SearXNG: only `bia-technologies.github.io/yaxunit` and `github.com/bia-technologies/yaxunit`. Cite URLs in `test-report.md`. Never use ITS or closed Infostart as requirements.
 - Write only under `out/` and `notes/`. Never modify product CF.
 - code-index MCP: read `in/code-index-contract.md`. Pass `"repo":"cf"` on every call. `find_symbol` needs `name` and returns `file_path` plus `line_start`/`line_end`. Do not repeat it. Next call is `read_file` with that path and 1-based line range, or `get_form_handlers` when the hint is about form handlers. Take `owner_full_name` and `form_name` from `file_path`, not from the example name inside the hint. Do not call `code-index.search` or `code-index.get_file`. Do not page the module with `local_tools.read_file`.
+- File search is `local_tools.search_in_files`; `local_tools.search_docs` is the same call. String search over the CF dump skips `.code-index` via `workspace.skip_dirs`. Do not pass `include_dirs` for `.code-index`.
 - sntx_sem: **required** before BSL that touches platform write/refuse APIs — at least one `search_bsl_syntax` or `search_help`. See `sntx-sem-contract.md` beside this profile.
 - bsl-language-server: **required** after writing tests — `analyze` with absolute `srcDir` of this home (ignore stale `in/bsl-lint.json` from another task). See `bsl-ls-contract.md` beside this profile.
 - Do not implement the feature under test. Tests must describe expected behavior from the plan (fail on baseline).

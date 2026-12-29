@@ -24,6 +24,7 @@ On the manifest turn set `done=true`.
 - Read `in/agreements.md`, `in/prd.md`, `in/architecture.md`, `in/tasks.md`, scope file, `in/artifact.json` once
 - Read profile `standards.md` (local digest) and apply relevant rules
 - Confirm register/form facts via `code-index` / `meta-info` / `form-info` when needed
+- File search is `local_tools.search_in_files`; `local_tools.search_docs` is the same call. String search over the CF dump skips `.code-index` via `workspace.skip_dirs`. Do not pass `include_dirs` for `.code-index`.
 - Optional: one `searxng` / v8std lookup per missing standard ID; cite `#stdNNN`
 - Optional: 1–2 `sntx_sem` lookups to confirm syntax of the **chosen** pattern (not to shop for alternatives)
 - Rewrite `architecture.md` and tighten `tasks.md` for the coder
