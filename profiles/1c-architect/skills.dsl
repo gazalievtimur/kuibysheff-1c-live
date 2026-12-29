@@ -4,7 +4,7 @@ skill "workspace" {
 }
 
 skill "code_index" {
-  policy: "Confirm structures and sample patterns. Always pass repo=cf. Prefer get_object_structure, find_symbol, read_file with line range, get_form_handlers, grep_code with named pattern. Do not call search or get_file. daemon_offline means stop using this skill."
+  policy: "Confirm structures and sample patterns. Always pass repo=cf. Prefer get_object_structure, find_symbol, read_file with line range, get_form_handlers, grep_code with named pattern. Do not call search or get_file. daemon_offline means stop using this skill. If a CF string search is needed, use local_tools.search_in_files (alias local_tools.search_docs). workspace.skip_dirs already skips .code-index; do not pass include_dirs for .code-index."
   allowed_tools: ["code-index.find_symbol", "code-index.list_files", "code-index.get_object_structure", "code-index.get_file_summary", "code-index.read_file", "code-index.get_form_handlers", "code-index.grep_code", "code-index.grep_body", "code-index.search_terms"]
 }
 

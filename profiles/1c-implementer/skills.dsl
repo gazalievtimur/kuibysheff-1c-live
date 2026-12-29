@@ -9,13 +9,13 @@ skill "platform_help" {
 }
 
 skill "code_index" {
-  policy: "Verify against CF baseline. Every call must pass repo=cf. Read in/code-index-contract.md. find_symbol needs name. Do not repeat it. Next call is read_file(path, line_start, line_end) or get_form_handlers. The object name inside a hint is an example; take owner_full_name and form_name from file_path. Do not call code-index.search or code-index.get_file. Read-only."
+  policy: "Verify against CF baseline. Every call must pass repo=cf. Read in/code-index-contract.md. find_symbol needs name. Do not repeat it. Next call is read_file(path, line_start, line_end) or get_form_handlers. The object name inside a hint is an example; take owner_full_name and form_name from file_path. Do not call code-index.search or code-index.get_file. Read-only. Fallback file search is local_tools.search_in_files (alias local_tools.search_docs). workspace.skip_dirs already skips .code-index; do not pass include_dirs for .code-index."
   allowed_tools: ["code-index.find_symbol", "code-index.list_files", "code-index.grep_code", "code-index.grep_body", "code-index.read_file", "code-index.get_file_summary", "code-index.get_object_structure", "code-index.get_form_handlers", "code-index.search_terms"]
 }
 
 skill "local_research" {
-  policy: "Read baseline CF for borrow/compare."
-  allowed_tools: ["local_tools.search_docs", "local_tools.read_file"]
+  policy: "Read baseline CF for borrow/compare via local_tools.search_in_files (alias local_tools.search_docs). Default kind is string. workspace.skip_dirs already skips .code-index; do not pass include_dirs for .code-index."
+  allowed_tools: ["local_tools.search_in_files", "local_tools.read_file"]
 }
 
 skill "bsl_lint" {

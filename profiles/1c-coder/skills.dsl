@@ -9,7 +9,7 @@ skill "platform_help" {
 }
 
 skill "code_index" {
-  policy: "Search the CF dump via MCP code-index. Read profile code-index-contract.md (and in/code-index-contract.md if present). Every call passes repo=cf. find_symbol needs name and returns file_path plus line_start/line_end. Do not repeat the same find_symbol and do not search a very common name. Next call is read_file with that path and 1-based line range, or get_form_handlers when the hint is about form handlers. owner_full_name and form_name come from file_path, not from the example name inside the hint. Prefer get_form_handlers and read_file. grep_code and grep_body take a named pattern or regex. get_object_structure needs full_name like AccumulationRegister.ТоварыНаСкладах. Do not call code-index.search or code-index.get_file. Do not page metadata XML. Do not call code-index until out/coder_memory.md has inputs_read: yes."
+  policy: "Search the CF dump via MCP code-index. Read profile code-index-contract.md (and in/code-index-contract.md if present). Every call passes repo=cf. find_symbol needs name and returns file_path plus line_start/line_end. Do not repeat the same find_symbol and do not search a very common name. Next call is read_file with that path and 1-based line range, or get_form_handlers when the hint is about form handlers. owner_full_name and form_name come from file_path, not from the example name inside the hint. Prefer get_form_handlers and read_file. grep_code and grep_body take a named pattern or regex. get_object_structure needs full_name like AccumulationRegister.ТоварыНаСкладах. Do not call code-index.search or code-index.get_file. Do not page metadata XML. Do not call code-index until out/coder_memory.md has inputs_read: yes. Fallback file search is local_tools.search_in_files (alias local_tools.search_docs). workspace.skip_dirs already skips .code-index; do not pass include_dirs for .code-index."
   allowed_tools: ["code-index.find_symbol", "code-index.list_files", "code-index.grep_code", "code-index.grep_body", "code-index.read_file", "code-index.get_file_summary", "code-index.get_object_structure", "code-index.get_form_handlers", "code-index.search_terms"]
 }
 
@@ -34,7 +34,7 @@ skill "bsl-language-server" {
 }
 
 skill "local_research" {
-  policy: "Use code-index for the configuration. Do not page metadata XML. Skill instructions come from profile.read_skill. Copy companion scripts into out/tools/ and run with home.run. Do not run scripts from the skill folder."
+  policy: "Use code-index for the configuration. Do not page metadata XML. If a CF string search is needed, use local_tools.search_in_files (alias local_tools.search_docs). workspace.skip_dirs already skips .code-index; do not pass include_dirs for .code-index. Skill instructions come from profile.read_skill. Copy companion scripts into out/tools/ and run with home.run. Do not run scripts from the skill folder."
   allowed_tools: ["home.read", "home.run"]
 }
 

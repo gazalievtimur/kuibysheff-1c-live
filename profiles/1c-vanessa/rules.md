@@ -15,6 +15,7 @@
 - **Do not call SearXNG.** Steps only from `in/docs/`.
 - Write only under `out/` and `notes/`. Never modify product CF.
 - If `in/vanessa-brief.md` exists, it is the execution order and code-index is not called. Otherwise code-index: at most **2** calls per run, only when a UI name is missing from agreements. Pass `"repo":"cf"`. Do not repeat the same `find_symbol` / `get_form_handlers`. Do not call `code-index.search` or `code-index.get_file`.
+- File search is `local_tools.search_in_files`; `local_tools.search_docs` is the same call. String search over the CF dump skips `.code-index` via `workspace.skip_dirs`. Do not pass `include_dirs` for `.code-index`.
 - First `home.write` = gate `.feature` by iteration **8**. Report + manifest by **12**. Otherwise `blocked`, not more research.
 - Do not implement the feature under test. Features describe expected UI after CFE load.
 - Do not write YAxUnit BSL.

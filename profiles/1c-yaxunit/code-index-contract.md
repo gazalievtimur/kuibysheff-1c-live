@@ -24,6 +24,7 @@ Server in `agent-config.yaml`: `code-index` â†’ `offline_serve.py` with `cf=C:\Ð
 
 - `code-index.search`
 - `code-index.get_file`
+- File search is `local_tools.search_in_files`; `local_tools.search_docs` is the same call. `workspace.skip_dirs` already skips `.code-index`; do not pass `include_dirs` for `.code-index`.
 
 ## ConfigPath for skill scripts
 

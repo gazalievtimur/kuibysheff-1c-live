@@ -14,7 +14,7 @@ skill "conf-doc" {
 }
 
 skill "code_index" {
-  policy: "Optional, one call, only when conf_doc did not return the form. Always pass repo=cf. find_symbol needs name. list_files uses path_prefix or pattern. get_object_structure needs full_name. get_file_summary needs path. Do not call search or get_file. daemon_offline means stop using this skill."
+  policy: "Optional, one call, only when conf_doc did not return the form. Always pass repo=cf. find_symbol needs name. list_files uses path_prefix or pattern. get_object_structure needs full_name. get_file_summary needs path. Do not call search or get_file. daemon_offline means stop using this skill. If a CF string search is needed, use local_tools.search_in_files (alias local_tools.search_docs). workspace.skip_dirs already skips .code-index; do not pass include_dirs for .code-index."
   allowed_tools: ["code-index.find_symbol", "code-index.list_files", "code-index.get_object_structure", "code-index.get_file_summary"]
 }
 

@@ -45,6 +45,7 @@ A scaffold that has the table/query but no wired handlers is **not** done — fi
 - Writing modules / metadata deltas under `out/src/`
 - Reading `in/tests/` once (YAxUnit TDD). Copy the called module and method verbatim into memory and implement that call. Do not rewrite tests. Do not post documents or write registers to fabricate balances
 - Objects and handlers named in agreements (literals)
+- File search is `local_tools.search_in_files`; `local_tools.search_docs` is the same call. String search over the CF dump skips `.code-index` via `workspace.skip_dirs`. Do not pass `include_dirs` for `.code-index`.
 - CF lookup through code-index (`find_symbol`, `list_files`, `read_file`, `get_file_summary`, `get_object_structure`, `get_form_handlers`, `search_terms`, always `repo=cf`). Prefer `get_form_handlers` and `read_file` with `line_start`/`line_end`. Use `grep_code` / `grep_body` only with a named `pattern` or `regex`. Follow `in/code-index-contract.md` when that file exists — take `ConfigPath` from it for skills. Treat empty `forms: []` / null structure attrs / `isError` as failure; do not compensate with ad-hoc Form.xml python scanners under `out/`
 - **Required** `sntx_sem` platform help before writing BSL/directives (`get_topic` argument is `topic_id`). One successful lookup is enough. After **two** `sntx_sem` timeouts in the run, stop calling it, note `sntx_sem_degraded` in memory, and continue (lint still required)
 - **Required** `bsl-language-server.analyze` after writing BSL under `out/src`

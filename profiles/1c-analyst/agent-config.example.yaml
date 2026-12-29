@@ -50,7 +50,7 @@ access:
       - home.read
       - home.write
       - home.run
-      - local_tools.search_docs
+      - local_tools.search_in_files
       - local_tools.read_file
   filesystem:
     home:
@@ -59,6 +59,7 @@ access:
     workspace:
       root: "../../../src/cf"
       read: ["."]
+      skip_dirs: [".git", "node_modules", "target", "logs", ".cursor", ".code-index"]
     input_roots:
       - "."
   run:

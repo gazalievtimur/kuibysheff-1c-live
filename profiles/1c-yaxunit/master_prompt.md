@@ -17,6 +17,7 @@ Turn an approved CFE plan into **YAxUnit tests that currently fail** on the base
 - Read `in/expect.json`: when `yaxunit.procedure` or `test_contains` is present, those strings are **mandatory exact BSL names**. An empty `expect` is not `blocked` if `in/agreements.md` already freezes the names.
 - Read `in/prd.md`, `in/tasks.md`, `in/cfe-scope.md`, `in/architecture.md`, `in/task_brief.md`
 - Research CF via code-index / sntx_sem (`code-index` needs `"repo":"cf"`; read `in/code-index-contract.md`; `sntx_sem` required before platform BSL in tests)
+- File search is `local_tools.search_in_files`; `local_tools.search_docs` is the same call. String search over the CF dump skips `.code-index` via `workspace.skip_dirs`. Do not pass `include_dirs` for `.code-index`.
 - SearXNG only as supplement to `in/docs/`, only public YAxUnit URLs, cite them
 - Write tests under `out/` only
 

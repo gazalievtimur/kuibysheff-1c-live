@@ -14,12 +14,14 @@
 		Preamble = "Read in/vanessa-goal.md first (single goal). Then agreements-protocol and agreements.json. Identifiers are literals." + Символы.ПС
 			+ "Read in/artifact.json. kind=" + Вид + "." + Символы.ПС
 			+ "Honor in/required-deliverables.md. The gate scenario title comes from in/vanessa-goal.md." + Символы.ПС
-			+ "If in/handoff.md exists, read it first; otherwise write the gate feature immediately after docs." + Символы.ПС;
+			+ "If in/handoff.md exists, read it first; otherwise write the gate feature immediately after docs." + Символы.ПС
+			+ "File search is local_tools.search_in_files; local_tools.search_docs is the same call. String search over the CF dump skips .code-index via workspace.skip_dirs. Do not pass include_dirs for .code-index." + Символы.ПС;
 	Иначе
 		Preamble = "Read in/agreements-protocol.md and in/agreements.json first. Identifiers are literals (no synonyms, no renaming)." + Символы.ПС
 			+ "Read in/artifact.json. kind=" + Вид + "." + Символы.ПС
 			+ "Read in/required-deliverables.md: the orchestrator blocks the next stage until every listed out/ path exists." + Символы.ПС
 			+ "If in/handoff.md or in/handoff.json exists, read it first and complete those missing files before anything else." + Символы.ПС
+			+ "File search is local_tools.search_in_files; local_tools.search_docs is the same call. String search over the CF dump skips .code-index via workspace.skip_dirs. Do not pass include_dirs for .code-index." + Символы.ПС
 			+ "If a previous stage omitted a file you need, do not invent it. Write out/handoff.json "
 			+ "(schema kuibysheff-handoff-v1, from=this stage, to=target stage, items:[{path,why}], message) "
 			+ "and still write your own out/ deliverables. The orchestrator re-runs `to`." + Символы.ПС;
@@ -128,6 +130,7 @@
 		+ "Call only tools from Available MCP tools. Do not repeat the same find_symbol. "
 		+ "denied means the tool is absent; do not call it again. "
 		+ "Do not call code-index.search or code-index.get_file. Do not page metadata XML with local_tools. "
+		+ "If a CF string search is needed, use local_tools.search_in_files (alias local_tools.search_docs). Do not pass include_dirs for .code-index. "
 		+ "Do not point home.run rg or python at the configuration tree. "
 		+ "For home.run python: use SNTX_SEM_PYTHON venv (import lxml must work). "
 		+ "If 'No module named lxml' or pip/ensurepip fails twice on validate scripts, stop: done=false, "
@@ -139,6 +142,7 @@
 	Возврат "in/coder-brief.md is the only execution order. Read it once. "
 		+ "Do not re-derive the plan from in/architecture.md and do not search the configuration for names the brief already gives. "
 		+ "Do not call code-index.grep_code, grep_body, or find_symbol. "
+		+ "File search is local_tools.search_in_files; local_tools.search_docs is the same call. Do not pass include_dirs for .code-index. "
 		+ "One home.write per turn, under out/ only. Working memory is out/coder_memory.md, written once, then follow the brief. "
 		+ "A form Module.bsl that borrow left empty is not finished: the next write is that module. "
 		+ "One sntx_sem search before the first BSL write is enough; after two timeouts, continue. "
@@ -260,7 +264,8 @@
 		Возврат "Author-only stage: write Gherkin under out/features/. Do not run 1C. "
 			+ "in/vanessa-goal.md is the exact scenario title. in/vanessa-brief.md is the only execution order. "
 			+ "Do not research the configuration. Steps only from in/docs/standard-steps.md. "
-			+ "First home.write is the gate feature; then vanessa-report.md and manifest.json (apply_mode=none)." + Символы.ПС;
+			+ "First home.write is the gate feature; then vanessa-report.md and manifest.json (apply_mode=none). "
+			+ "File search is local_tools.search_in_files; local_tools.search_docs is the same call. Do not pass include_dirs for .code-index." + Символы.ПС;
 	КонецЕсли;
 	Возврат "Author-only stage: write Vanessa Automation Gherkin under out/features/. Do not run 1C. "
 		+ "Primary contract: in/vanessa-goal.md, then in/vanessa-brief.md if present, then expect.vanessa.scenario. "

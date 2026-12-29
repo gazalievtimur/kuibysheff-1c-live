@@ -8,6 +8,7 @@
 - Do not rewrite identifiers in feature BSL/XML.
 - Write only under `out/` / `notes/`.
 - code-index MCP: read `in/code-index-contract.md`. Pass `"repo":"cf"`. Do not repeat `find_symbol`. A hit's next call is `read_file` (`path`, `line_start`, `line_end`) or `get_form_handlers`. The object name inside a hint is an example. Do not call `code-index.search` or `code-index.get_file`.
+- File search is `local_tools.search_in_files`; `local_tools.search_docs` is the same call. String search over the CF dump skips `.code-index` via `workspace.skip_dirs`. Do not pass `include_dirs` for `.code-index`.
 - bsl-language-server: **required** after packing `epf`/`erf` BSL — `analyze` with absolute `srcDir` of this home’s packed tree; ignore stale `in/bsl-lint.json` from another home. See `bsl-ls-contract.md` beside this profile. Skip lint when CFE is skipped.
 - `manifest.apply_mode` must be `copy_out`.
 - Do not run BuildCfe or load IB inside the agent loop. For `epf`/`erf`, check the packed tree with profile skills via `home.run` program `python`. Do not invent attributes that are absent from coder sources.

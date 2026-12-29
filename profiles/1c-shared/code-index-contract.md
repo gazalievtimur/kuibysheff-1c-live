@@ -8,4 +8,6 @@
 
 `daemon_offline` — индекса нет, заканчивать по `conf_doc`. `denied` — такого инструмента нет; тот же вызов не повторять. Это не офлайн индекса и не повод читать дерево конфигурации через `local_tools`. Инструментов `search` и `get_file` нет.
 
+Строковый поиск по файлам — `local_tools.search_in_files`; `local_tools.search_docs` — тот же вызов. `workspace.skip_dirs` уже пропускает `.code-index`; `include_dirs` с `.code-index` не передавать.
+
 `-ConfigPath` для скриптов навыков — поле `cf_root` из `in/product.json`.
